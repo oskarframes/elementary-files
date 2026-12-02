@@ -561,7 +561,10 @@ namespace Files.View {
                         s.inactive ();
                     }
                 });
-                truncate_list_after_slot (slot); // This sets current slot as well
+                /* Unlike upstream, activating a column keeps the columns after it (Finder: Left returns
+                 * to the parent column and the folder just left stays visible). Stale columns are closed
+                 * when the selection changes (on_slot_selection_changed) or a new folder opens. */
+                current_slot = slot;
             }
             /* Always emit this signal so that UI updates (e.g. pathbar) */
             active ();

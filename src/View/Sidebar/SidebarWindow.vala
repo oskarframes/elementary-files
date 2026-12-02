@@ -138,9 +138,9 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
                 }
 
                 sync_timeout_id = 0;
-                bookmark_listbox.unselect_all_items ();
-                device_listbox.unselect_all_items ();
-                network_listbox.unselect_all_items ();
+                bookmark_listbox.list_box.unselect_all ();
+                device_listbox.list_box.unselect_all ();
+                network_listbox.list_box.unselect_all ();
                 return Source.REMOVE;
             });
 
