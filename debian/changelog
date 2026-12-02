@@ -1,3 +1,9 @@
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+oskarframes2) noble; urgency=medium
+
+  * Show oskarframes in launcher name and window title.
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 10:46:14 +0100
+
 pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+oskarframes1) noble; urgency=medium
 
   * Local build from oskarframes/elementary-files (column-view-fixes
