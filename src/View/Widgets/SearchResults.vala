@@ -24,7 +24,10 @@ namespace Files.View.Chrome {
             ZEITGEIST_HEADER,
             ZEITGEIST_BEGINS,
             ZEITGEIST_CONTAINS,
-            ZEITGEIST_ELLIPSIS;
+            ZEITGEIST_ELLIPSIS,
+            CONTENT_HEADER,
+            CONTENT_MATCH,
+            CONTENT_ELLIPSIS;
 
             /* This function converts a Category enum to a letter which can be prefixed to the match
              * name to form a sort key.  This ensures that the categories appear in the list in the
@@ -119,12 +122,15 @@ namespace Files.View.Chrome {
 
         bool local_search_finished = false;
         bool global_search_finished = false;
+        bool content_search_finished = true;
+        const int MIN_CONTENT_TERM_LENGTH = 3;
 
 
         Gtk.TreeIter? local_results = null;
         Gtk.TreeIter? deep_results = null;
         Gtk.TreeIter? zeitgeist_results = null;
         Gtk.TreeIter? bookmark_results = null;
+        Gtk.TreeIter? content_results = null;
         string header_markup = "%s";
         string result_location_markup = "%s";
 
@@ -242,6 +248,7 @@ namespace Files.View.Chrome {
 #if HAVE_ZEITGEIST
             list.append (out zeitgeist_results, null);
 #endif
+            list.append (out content_results, null);
             child = scroll;
 
             search_tree_view_button_controller = new Gtk.GestureMultiPress (search_tree_view) {
@@ -305,6 +312,10 @@ namespace Files.View.Chrome {
                         0, header_markup.printf (_("Recently Used")),
                         5, Category.ZEITGEIST_HEADER.to_string ());
 #endif
+
+            list.@set (content_results,
+                        0, header_markup.printf (_("Found in File Contents")),
+                        5, Category.CONTENT_HEADER.to_string ());
         }
 
         /** Search interface functions **/
@@ -430,6 +441,7 @@ namespace Files.View.Chrome {
 #else
             global_search_finished = true;
 #endif
+            start_content_search (search_term, folder, file_search_operation);
             var bookmarks_matched = new Gee.LinkedList<Match> ();
             var begins_with = false;
             foreach (var bookmark in BookmarkList.get_instance ().list) {
@@ -675,7 +687,7 @@ namespace Files.View.Chrome {
                 Gtk.TreeIter? iter = null;
                 GLib.File file;
                 /* do not add global result if already in local results */
-                if (parent == zeitgeist_results) {
+                if (parent == zeitgeist_results || parent == content_results) {
                     var already_added = false;
 
                     for (var valid = list.iter_nth_child (out iter, local_results, 0);
@@ -707,7 +719,11 @@ namespace Files.View.Chrome {
                     if (already_added) {
                         continue;
                     }
-                } else if (parent == local_results) {
+                } else if (parent == local_results || parent == deep_results) {
+                    remove_file_from (content_results, match.file);
+                }
+
+                if (parent == local_results) {
                     /* remove current search result from global if in global results */
                     for (var valid = list.iter_nth_child (out iter, zeitgeist_results, 0);
                          valid;
@@ -806,7 +822,8 @@ namespace Files.View.Chrome {
         }
 
         bool send_search_finished () {
-            if (!local_search_finished || !global_search_finished || !allow_adding_results) {
+            if (!local_search_finished || !global_search_finished || !content_search_finished ||
+                !allow_adding_results) {
                 return false;
             }
 
@@ -1028,6 +1045,79 @@ namespace Files.View.Chrome {
             Idle.add (send_search_finished);
         }
 #endif
+
+        void remove_file_from (Gtk.TreeIter category, GLib.File? file) {
+            if (file == null) {
+                return;
+            }
+
+            Gtk.TreeIter iter;
+            for (var valid = list.iter_nth_child (out iter, category, 0); valid; valid = list.iter_next (ref iter)) {
+                GLib.File? other;
+                list.@get (iter, 3, out other);
+                if (other != null && other.equal (file)) {
+                    list.remove (ref iter);
+                    n_results--;
+                    return;
+                }
+            }
+        }
+
+        /* Files whose text contains the term, from the desktop's search index (see ContentSearch) */
+        void start_content_search (string term, GLib.File root, Cancellable cancellable) {
+            if (term.char_count () < MIN_CONTENT_TERM_LENGTH || !root.has_uri_scheme ("file")) {
+                content_search_finished = true;
+                return;
+            }
+
+            content_search_finished = false;
+            var limit = max_results;
+            /* Never wait long for the index */
+            var query_cancellable = new Cancellable ();
+            cancellable.cancelled.connect (() => query_cancellable.cancel ());
+            Timeout.add_seconds (5, () => {
+                query_cancellable.cancel ();
+                return Source.REMOVE;
+            });
+
+            new Thread<void*> (null, () => {
+                var matches = new Gee.LinkedList<Match> ();
+                var files = ContentSearch.find_sync (term, root, limit + 1, query_cancellable);
+                foreach (unowned var file in files) {
+                    if (cancellable.is_cancelled ()) {
+                        break;
+                    }
+
+                    if (matches.size == limit) {
+                        matches.add (new Match.ellipsis (Category.CONTENT_ELLIPSIS));
+                        break;
+                    }
+
+                    try {
+                        var info = file.query_info (ATTRIBUTES, 0, cancellable);
+                        if (info.get_is_hidden () && !Files.Preferences.get_default ().show_hidden_files) {
+                            continue;
+                        }
+
+                        var parent = file.get_parent ();
+                        var path = root.get_relative_path (parent) ?? "";
+                        matches.add (new Match (info, path, parent, Category.CONTENT_MATCH));
+                    } catch (Error e) {} // Indexed file that no longer exists
+                }
+
+                Idle.add (() => {
+                    if (!cancellable.is_cancelled ()) {
+                        add_results (matches, content_results);
+                    }
+
+                    content_search_finished = true;
+                    send_search_finished ();
+                    return Source.REMOVE;
+                });
+
+                return null;
+            });
+        }
 
         bool term_matches (string term, string name, out bool begins_with ) {
             /* term is assumed to be down */

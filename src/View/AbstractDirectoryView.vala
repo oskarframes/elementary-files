@@ -88,7 +88,9 @@ namespace Files {
             {"properties", on_common_action_properties},
             {"copy-link", on_common_action_copy_link},
             {"select-all", toggle_select_all},
-            {"set-wallpaper", action_set_wallpaper}
+            {"set-wallpaper", action_set_wallpaper},
+            {"open-in-terminal", on_common_action_open_in_terminal},
+            {"toggle-star", on_common_action_toggle_star}
         };
 
         private GLib.SimpleActionGroup common_actions;
@@ -1230,6 +1232,146 @@ namespace Files {
             BookmarkList.get_instance ().insert_uri_at_end (location.get_uri (), "");
         }
 
+        /* The selected folder, or the shown folder if nothing is selected */
+        private void on_common_action_open_in_terminal () {
+            GLib.File folder;
+            if (selected_files != null && selected_files.next == null && selected_files.data.is_folder ()) {
+                folder = selected_files.data.get_target_location ();
+            } else {
+                folder = slot.directory.file.get_target_location ();
+            }
+
+            Terminal.open_in (folder);
+        }
+
+        private void on_common_action_toggle_star () {
+            var starred = StarredFiles.get_default ();
+            unowned var files = get_selected_files ();
+            var all_starred = true;
+            foreach (unowned var file in files) {
+                all_starred = all_starred && starred.is_starred (file);
+            }
+
+            foreach (unowned var file in files) {
+                if (all_starred) {
+                    starred.unstar (file);
+                } else {
+                    starred.star (file);
+                }
+            }
+        }
+
+        /* Moves the cursor (and selection) for arrow keys pressed in the Quick Look window. The
+         * widgets' own cursor movement only works while they have the focus, which Quick Look has. */
+        public void move_cursor_for_quicklook (Gtk.DirectionType direction) {
+            var path = get_path_at_cursor ();
+            if (path == null) {
+                return;
+            }
+
+            Gtk.TreePath target = path.copy ();
+            switch (direction) {
+                case Gtk.DirectionType.UP:
+                    if (this is IconView) {
+                        target = up (path); // The item above in the grid
+                    } else if (!target.prev ()) {
+                        return;
+                    }
+
+                    break;
+                case Gtk.DirectionType.DOWN:
+                    if (this is IconView) {
+                        target = down (path);
+                    } else {
+                        target.next ();
+                    }
+
+                    break;
+                case Gtk.DirectionType.LEFT:
+                    if (!(this is IconView) || !target.prev ()) {
+                        return; // Rows only move up and down
+                    }
+
+                    break;
+                case Gtk.DirectionType.RIGHT:
+                    if (!(this is IconView)) {
+                        return;
+                    }
+
+                    target.next ();
+                    break;
+                default:
+                    return;
+            }
+
+            Gtk.TreeIter iter;
+            if (target.compare (path) == 0 || !model.get_iter (out iter, target)) {
+                return;
+            }
+
+            unselect_all ();
+            set_cursor (target, false, true, false);
+            update_selected_files_and_menu (); // Quick Look follows the new selection
+        }
+
+        /* "Add to Starred" and "Open in Terminal"; @selection null means the shown folder */
+        private void add_integration_menuitems (Gtk.Menu menu, List<Files.File>? selection) {
+            var starred = StarredFiles.get_default ();
+            if (selection != null) {
+                var can_star = true;
+                var all_starred = true;
+                foreach (unowned var file in selection) {
+                    can_star = can_star && starred.can_star (file);
+                    all_starred = all_starred && starred.is_starred (file);
+                }
+
+                if (can_star) {
+                    menu.add (new Gtk.MenuItem.with_label (all_starred ? _("Remove from Starred") : _("Add to Starred")) {
+                        action_name = "common.toggle-star"
+                    });
+                }
+            }
+
+            var terminal_folder = selection == null ||
+                                  (selection.next == null && selection.data.is_folder ());
+            var location = selection == null ? slot.directory.file.get_target_location ()
+                                             : (terminal_folder ? selection.data.get_target_location () : null);
+            if (terminal_folder && location != null && location.get_path () != null && Terminal.is_available ()) {
+                menu.add (new Gtk.MenuItem.with_label (_("Open in Terminal")) {
+                    action_name = "common.open-in-terminal"
+                });
+            }
+        }
+
+        /* Finder-style type-to-select: typed letters (within a second of each other) select the
+         * first item whose name begins with them */
+        private string type_select_text = "";
+        private uint type_select_timeout_id = 0;
+        public void type_select (unichar uc) {
+            if (type_select_timeout_id > 0) {
+                Source.remove (type_select_timeout_id);
+            }
+
+            type_select_text += uc.to_string ();
+            type_select_timeout_id = Timeout.add (1000, () => {
+                type_select_timeout_id = 0;
+                type_select_text = "";
+                return Source.REMOVE;
+            });
+
+            var prefix = type_select_text.normalize ().casefold ();
+            Gtk.TreeIter iter;
+            for (var valid = model.get_iter_first (out iter); valid; valid = model.iter_next (ref iter)) {
+                var file = model.file_for_iter (iter);
+                if (file != null && file.get_display_name ().normalize ().casefold ().has_prefix (prefix)) {
+                    unselect_all ();
+                    set_cursor (model.get_path (iter), false, true, false);
+                    update_selected_files_and_menu (); // Lets the column view open a selected folder
+                    return;
+                }
+            }
+        }
+
         /** Background actions */
         private void on_background_action_new (GLib.SimpleAction action, GLib.Variant? param) {
             switch (param.get_string ()) {
@@ -2240,6 +2382,8 @@ namespace Files {
                         menu.add (bookmark_menuitem);
                     }
 
+                    add_integration_menuitems (menu, selection);
+
                     menu.add (new Gtk.SeparatorMenuItem ());
                     menu.add (properties_menuitem);
                 }
@@ -2302,6 +2446,8 @@ namespace Files {
 
                         menu.add (bookmark_menuitem);
                     }
+
+                    add_integration_menuitems (menu, null);
 
                     if (!in_network_root) {
                         menu.add (new Gtk.SeparatorMenuItem ());
@@ -2962,9 +3108,22 @@ namespace Files {
             activate_selected_items (Files.OpenFlag.DEFAULT);
         }
 
+        private uint quicklook_follow_id = 0;
         protected void on_view_selection_changed () {
             selected_files_invalid = true;
             one_or_less = (selected_files == null || selected_files.next == null);
+
+            /* The selection is normally read lazily; while Quick Look is shown it must follow at once */
+            if (QuickLook.get_default ().visible && quicklook_follow_id == 0) {
+                quicklook_follow_id = Idle.add (() => {
+                    quicklook_follow_id = 0;
+                    if (!closed) {
+                        update_selected_files_and_menu ();
+                    }
+
+                    return Source.REMOVE;
+                });
+            }
         }
 
 /** Keyboard event handling **/
@@ -3023,7 +3182,16 @@ namespace Files {
                     break;
 
                 case Gdk.Key.space:
-                    if (view_has_focus () && !in_trash) {
+                    /* Like Finder and Nautilus: Space shows (and hides) a large preview when GNOME's
+                     * previewer is installed; otherwise open in a new tab as before */
+                    if (view_has_focus () && no_mods && QuickLook.get_default ().is_available ()) {
+                        unowned var selection = get_selected_files ();
+                        if (selection != null) {
+                            QuickLook.get_default ().show_file (selection.data, true, this);
+                        }
+
+                        res = true;
+                    } else if (view_has_focus () && !in_trash) {
                         activate_selected_items (Files.OpenFlag.NEW_TAB);
                         res = true;
                     }
@@ -3818,6 +3986,9 @@ namespace Files {
                 selected_files_invalid = false;
                 update_menu_actions ();
                 selection_changed (selected_files);
+                if (selected_files != null && slot.is_active) {
+                    QuickLook.get_default ().follow (selected_files.data, this);
+                }
             }
 
             one_or_less = (selected_files == null || selected_files.next == null);
@@ -3845,6 +4016,8 @@ namespace Files {
             cancel_timeout (ref set_cursor_timeout_id);
             cancel_timeout (ref draw_timeout_id);
             cancel_timeout (ref no_files_label_timeout_id);
+            cancel_timeout (ref type_select_timeout_id);
+            cancel_timeout (ref quicklook_follow_id);
             /* List View will take care of unloading subdirectories */
         }
 

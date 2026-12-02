@@ -143,6 +143,20 @@ public class Sidebar.BookmarkListBox : Gtk.Box, Sidebar.SidebarListInterface {
             row.can_insert_after = false;
         }
 
+        if (!Files.is_admin ()) {
+            row = add_bookmark (
+                _("Starred"),
+                Files.StarredFiles.get_default ().uri,
+                new ThemedIcon.with_default_fallbacks ("starred-symbolic"),
+                true,
+                true
+            );
+
+            row.set_tooltip_text (_("Files and folders marked with “Add to Starred”"));
+            row.can_insert_before = false;
+            row.can_insert_after = false;
+        }
+
         if (home_uri != "") {
             row = add_bookmark (
                 _("Home"),

@@ -4,7 +4,9 @@ pantheon_files_deps = [
     pantheon_files_core_dep,
     project_config_dep,
     portal_dep,
-    portal_gtk3_dep
+    portal_gtk3_dep,
+    dependency('gdk-x11-3.0'),
+    dependency('gdk-wayland-3.0')
 ]
 
 pantheon_files_exec = executable (
@@ -28,6 +30,7 @@ pantheon_files_exec = executable (
     'Utils/MimeActions.vala',
     'Utils/Permissions.vala',
     'Utils/AppUtils.vala',
+    'Utils/Integration.vala',
 
     'View/AbstractDirectoryView.vala',
     'View/AbstractTreeView.vala',

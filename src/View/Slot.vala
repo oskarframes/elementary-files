@@ -25,6 +25,33 @@ namespace Files.View {
         /* Set when the user resized this column by dragging its divider; the column then keeps
          * its width (e.g. when the folder reloads) instead of returning to the default width */
         public bool width_set_by_user = false;
+
+        /* Like Finder, a column the user resized keeps its width when the folder is shown again */
+        private const string COLUMN_WIDTH_KEY = "metadata::files-column-width";
+        private int saved_column_width () {
+            try {
+                var info = location.query_info (COLUMN_WIDTH_KEY, FileQueryInfoFlags.NONE);
+                var saved = info.get_attribute_string (COLUMN_WIDTH_KEY);
+                if (saved != null) {
+                    return int.parse (saved).clamp (120, 1200);
+                }
+            } catch (Error e) {} // No metadata here (e.g. some remote locations)
+
+            return 0;
+        }
+
+        public void save_column_width (int column_width) {
+            var info = new FileInfo ();
+            info.set_attribute_string (COLUMN_WIDTH_KEY, column_width.to_string ());
+            location.set_attributes_async.begin (info, FileQueryInfoFlags.NONE, Priority.LOW, null, (obj, res) => {
+                try {
+                    FileInfo unused;
+                    ((GLib.File) obj).set_attributes_async.end (res, out unused);
+                } catch (Error e) {
+                    debug ("Cannot save the column width of %s: %s", location.get_uri (), e.message);
+                }
+            });
+        }
         private const int COLUMN_EXTRA_WIDTH = 64; // Icon padding and right margin
         private const int MIN_FIT_WIDTH = 120;
         private const int MAX_FIT_WIDTH = 640;
@@ -184,7 +211,9 @@ namespace Files.View {
                 /* Like Finder, all columns have the same width (also empty ones) unless the user
                  * resized this one */
                 if (!width_set_by_user) {
-                    width = default_column_width ();
+                    var saved = saved_column_width ();
+                    width_set_by_user = saved > 0;
+                    width = saved > 0 ? saved : default_column_width ();
                 }
 
                 size_change ();

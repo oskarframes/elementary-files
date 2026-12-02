@@ -458,6 +458,8 @@ namespace Files.View {
                         Files.column_view_settings.set_int (
                             "preferred-column-width", slot.column_width_to_setting (hpane.position)
                         );
+                    } else if (slot.width_set_by_user) {
+                        slot.save_column_width (hpane.position); // This folder only
                     }
                 }
 
@@ -487,6 +489,9 @@ namespace Files.View {
                 if (all || s == clicked) {
                     s.width_set_by_user = true;
                     s.hpane.position = s.fit_to_contents_width ();
+                    if (!all) {
+                        s.save_column_width (s.hpane.position);
+                    }
                 }
             });
         }
@@ -722,7 +727,15 @@ namespace Files.View {
 
         private void on_slot_selection_changed (AbstractSlot source, GLib.List<Files.File> files) {
             if (source == current_slot && source is View.Slot) {
-                schedule_auto_open ((View.Slot) source, files);
+                var slot = (View.Slot) source;
+                /* Like Finder: unless a single folder is selected (whose column opens shortly), the
+                 * columns after this one belong to a previous selection and are closed */
+                var single_folder = files != null && files.next == null && files.data.is_folder ();
+                if (!single_folder && slot_list.nth_data (slot.slot_number + 1) != null && !slot.is_frozen) {
+                    truncate_list_after_slot (slot);
+                }
+
+                schedule_auto_open (slot, files);
             }
 
             if (source == current_slot) {

@@ -123,6 +123,18 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         add_action_entries (WIN_ENTRIES, this);
         undo_actions_set_insensitive ();
 
+        /* Arrow keys pressed in the Quick Look window move the selection of the last used window */
+        QuickLook.get_default ().selection_event.connect ((direction) => {
+            if (application == null || application.get_active_window () != this || current_container == null) {
+                return;
+            }
+
+            var slot = current_container.get_current_slot () as View.Slot;
+            if (slot != null && slot.get_directory_view () != null) {
+                slot.get_directory_view ().move_cursor_for_quicklook (direction);
+            }
+        });
+
         undo_manager = UndoManager.instance ();
 
         // Setting accels on `application` does not work in construct clause
@@ -373,7 +385,16 @@ public class Files.View.Window : Hdy.ApplicationWindow {
                     /* Space is handled by directory view to open file items */
                     var uc = (unichar)(Gdk.keyval_to_unicode (keyval));
                     if (uc.isprint () && !uc.isspace ()) {
-                        activate_action ("find", uc.to_string ());
+                        /* Like Finder, the column view selects by typing; Ctrl+F searches */
+                        var slot = current_container.get_current_slot () as View.Slot;
+                        if (current_container.view_mode == ViewMode.MILLER_COLUMNS &&
+                            slot != null && slot.get_directory_view () != null) {
+
+                            slot.get_directory_view ().type_select (uc);
+                        } else {
+                            activate_action ("find", uc.to_string ());
+                        }
+
                         return Gdk.EVENT_STOP;
                     }
                 }
