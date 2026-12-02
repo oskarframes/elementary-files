@@ -87,7 +87,11 @@ namespace Files {
             tree.append_column (name_column);
             connect_tree_signals ();
             tree.realize.connect ((w) => {
-                tree.grab_focus ();
+                // A column opened by a click or auto-open must not take the focus (Column View)
+                if (slot.is_active || slot.mode != ViewMode.MILLER_COLUMNS) {
+                    tree.grab_focus ();
+                }
+
                 tree.columns_autosize ();
                 tree.zoom_level = zoom_level;
             });

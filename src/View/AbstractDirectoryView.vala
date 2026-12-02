@@ -124,8 +124,8 @@ namespace Files {
         protected ZoomLevel maximum_zoom = ZoomLevel.LARGEST;
 
         /* Used only when acting as drag source */
-        private double drag_x = 0;
-        private double drag_y = 0;
+        protected double drag_x = 0;
+        protected double drag_y = 0;
         protected GLib.List<Files.File> source_drag_file_list = null;
         protected Gdk.Atom current_target_type = Gdk.Atom.NONE;
 
@@ -377,6 +377,7 @@ namespace Files {
             view = create_view ();
 
             if (view != null) {
+                view.get_style_context ().add_class ("files-view");
                 scrolled_window.child = view;
                 connect_drag_drop_signals (view);
 
@@ -1446,6 +1447,10 @@ namespace Files {
             set_should_thumbnail ();
             // Wait for view to draw so thumbnails and color tags displayed on first sight
             Idle.add (() => {
+                if (closed) {
+                    return Source.REMOVE; // The slot may already be gone (column closed quickly)
+                }
+
                 update_no_files_labels ();
                 thaw_tree ();
                 schedule_thumbnail_color_tag_timeout ();
@@ -2610,7 +2615,15 @@ namespace Files {
         private uint no_files_label_timeout_id = 0;
         private bool no_files_label_wait;
         private void update_no_files_labels () {
+            if (closed) {
+                return;
+            }
+
             if (no_files_label_timeout_id == 0) {
+                /* Update immediately (e.g. on opening an empty folder) and only throttle
+                 * subsequent rapid updates. */
+                no_files_label.visible = slot.directory.is_empty ();
+                hidden_label.visible = !no_files_label.visible && (model.is_empty || slot.directory.show_hidden_override);
                 no_files_label_wait = false;
                 no_files_label_timeout_id = Timeout.add (200, () => {
                     if (no_files_label_wait) {
@@ -3434,6 +3447,11 @@ namespace Files {
             }
         }
 
+        /* Whether an unmodified single click anywhere on the row at path opens it (Column View folders) */
+        protected virtual bool single_click_opens_folder (Gtk.TreePath? path) {
+            return false;
+        }
+
         protected virtual bool handle_primary_button_click (uint n_press, Gdk.ModifierType mods, Gtk.TreePath? path) {
             return false; // Allow drag'n'drop
         }
@@ -3526,7 +3544,7 @@ namespace Files {
                             /* We need to decide whether to rubberband or drag&drop.
                              * Rubberband if modifer pressed or if not on the icon and either
                              * the item is unselected. */
-                            if (!no_mods || (on_blank && !path_selected)) {
+                            if (!no_mods || (on_blank && !path_selected && !single_click_opens_folder (path))) {
                                 if (only_shift_pressed && handle_multi_select (path)) {
                                     button_controller.set_state (CLAIMED);
                                 }
@@ -3826,6 +3844,7 @@ namespace Files {
             cancel_timeout (ref add_remove_file_timeout_id);
             cancel_timeout (ref set_cursor_timeout_id);
             cancel_timeout (ref draw_timeout_id);
+            cancel_timeout (ref no_files_label_timeout_id);
             /* List View will take care of unloading subdirectories */
         }
 
@@ -3833,7 +3852,12 @@ namespace Files {
             hover_path = null;
         }
 
+        /* Set when the view's slot is closing: deferred callbacks (idles, timeouts) keep the view
+         * alive but must not use the slot, which may already be freed */
+        protected bool closed = false;
+
         public void close () {
+            closed = true;
             is_frozen = true; /* stop signal handlers running during destruction */
             cancel ();
             unselect_all ();

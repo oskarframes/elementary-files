@@ -22,7 +22,12 @@ namespace Files.View {
         public unowned View.ViewContainer ctab { get; construct; }
         public ViewMode mode { get; construct; }
 
-        private int preferred_column_width;
+        /* Set when the user resized this column by dragging its divider; the column then keeps
+         * its width (e.g. when the folder reloads) instead of returning to the default width */
+        public bool width_set_by_user = false;
+        private const int COLUMN_EXTRA_WIDTH = 64; // Icon padding and right margin
+        private const int MIN_FIT_WIDTH = 120;
+        private const int MAX_FIT_WIDTH = 640;
         private Files.AbstractDirectoryView? dir_view = null;
         private uint reload_timeout_id = 0;
         private uint path_change_timeout_id = 0;
@@ -111,8 +116,7 @@ namespace Files.View {
 
             is_active = false;
             is_frozen = true;
-            preferred_column_width = Files.column_view_settings.get_int ("preferred-column-width");
-            width = preferred_column_width;
+            width = default_column_width ();
         }
 
         ~Slot () {
@@ -177,22 +181,10 @@ namespace Files.View {
 
             /*  Column View requires slots to determine their own width (other views' width determined by Window */
             if (mode == ViewMode.MILLER_COLUMNS) {
-                //TODO See if need to adjust width now using stack to show empty message
-                if (dir.is_empty ()) { /* No files in the file cache */
-                    Pango.Rectangle extents;
-                    var layout = dir_view.create_pango_layout (null);
-                    layout.set_markup (get_empty_message (), -1);
-                    layout.get_extents (null, out extents);
-                    width = (int) Pango.units_to_double (extents.width);
-                } else {
-                    width = preferred_column_width;
-                }
-
-                width += dir_view.icon_size + 64; /* allow some extra room for icon padding and right margin*/
-
-                /* Allow extra room for MESSAGE_CLASS styling of special messages */
-                if (dir.is_empty () || dir.permission_denied) {
-                    width += width;
+                /* Like Finder, all columns have the same width (also empty ones) unless the user
+                 * resized this one */
+                if (!width_set_by_user) {
+                    width = default_column_width ();
                 }
 
                 size_change ();
@@ -409,6 +401,41 @@ namespace Files.View {
                 Source.remove (id);
                 id = 0;
             }
+        }
+
+        /* Width of a column that has not been resized by the user. The setting holds the width
+         * available for the name; Ctrl/Alt-dragging a divider changes it (see Miller) */
+        public int default_column_width () {
+            var name_width = Files.column_view_settings.get_int ("preferred-column-width");
+            return name_width + dir_view.icon_size + COLUMN_EXTRA_WIDTH;
+        }
+
+        /* The setting value that makes default_column_width () return @column_width */
+        public int column_width_to_setting (int column_width) {
+            return int.max (MIN_FIT_WIDTH, column_width - dir_view.icon_size - COLUMN_EXTRA_WIDTH);
+        }
+
+        /* Width at which the longest visible file name fits without being ellipsized */
+        public int fit_to_contents_width () {
+            var show_hidden = Files.Preferences.get_default ().show_hidden_files;
+            var layout = dir_view.create_pango_layout (null);
+            int max_text_width = 0;
+            foreach (unowned Files.File file in directory.get_files ()) {
+                if (file.is_hidden && !show_hidden) {
+                    continue;
+                }
+
+                int text_width, text_height;
+                layout.set_text (file.get_display_name (), -1);
+                layout.get_pixel_size (out text_width, out text_height);
+                max_text_width = int.max (max_text_width, text_width);
+            }
+
+            if (max_text_width == 0) {
+                return default_column_width ();
+            }
+
+            return (max_text_width + dir_view.icon_size + COLUMN_EXTRA_WIDTH).clamp (MIN_FIT_WIDTH, MAX_FIT_WIDTH);
         }
 
         public string get_empty_message () {

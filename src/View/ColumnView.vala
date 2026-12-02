@@ -21,6 +21,7 @@ namespace Files {
         /** Miller View support */
         bool awaiting_double_click = false;
         uint double_click_timeout_id = 0;
+        Files.File? pending_folder = null;
 
         public ColumnView (View.Slot _slot) {
             base (_slot);
@@ -29,7 +30,9 @@ namespace Files {
         }
 
         protected override void set_up_icon_renderer () {
-            icon_renderer = new IconRenderer ();
+            icon_renderer = new IconRenderer () {
+                show_selection_helpers = false
+            };
         }
 
         protected new void on_view_selection_changed () {
@@ -68,6 +71,7 @@ namespace Files {
             model.has_child = false;
             base.create_view ();
             tree.show_expanders = false;
+            tree.get_style_context ().add_class ("files-column-view");
             return tree as Gtk.Widget;
         }
 
@@ -124,20 +128,20 @@ namespace Files {
             selected_folder = file;
             bool result = false;
             if (n_press == 1) {
-                /* Ignore second GDK_BUTTON_PRESS event of double-click */
-                if (awaiting_double_click) {
-                    result = true;
-                } else {
-                    /*  ... store clicked folder and start double-click timeout */
-                    awaiting_double_click = true;
-                    is_frozen = true;
-                    double_click_timeout_id = GLib.Timeout.add (300, () => {
-                        not_double_click ();
-                        return GLib.Source.REMOVE;
-                    });
-                }
+                /* Show the folder in the next column as soon as the button is released (see
+                 * on_view_button_release_event). Like Finder, this happens on a single click
+                 * whatever the "single click selects" setting, because showing the next column
+                 * is a preview rather than opening the folder. A following double-click still
+                 * makes the folder the root (n_press == 2 below).
+                 * Previously the folder only opened after a 300ms double-click timeout, and
+                 * with "single click selects" on, only on a second click. */
+                cancel_await_double_click ();
+                pending_folder = file;
+                should_activate = false;
+                return false; // Allow drag'n'drop
             } else if (n_press == 2) {
                 should_activate = false;
+                pending_folder = null;
                 cancel_await_double_click ();
 
                 if (selected_folder != null) {
@@ -148,6 +152,37 @@ namespace Files {
             }
 
             return result;
+        }
+
+        protected override bool single_click_opens_folder (Gtk.TreePath? path) {
+            var file = path != null ? model.file_for_path (path) : null;
+            return file != null && file.is_folder ();
+        }
+
+        protected override void on_view_button_release_event (int n_press, double x, double y) {
+            var folder = pending_folder;
+            var path = click_path;
+            pending_folder = null;
+            // Pointer did not move far enough to start a drag
+            bool clicked = !Gtk.drag_check_threshold (scrolled_window.get_child (), (int)drag_x, (int)drag_y, (int)x, (int)y);
+
+            base.on_view_button_release_event (n_press, x, y);
+
+            if (folder == null || !clicked || path == null || renaming) {
+                return;
+            }
+
+            // Leave only the clicked folder selected so that only it is shown in the next column
+            unselect_all ();
+            select_path (path, true);
+            /* Need Idle else can crash with rapid clicking (avoid nested signals) */
+            Idle.add (() => {
+                if (!closed && !is_frozen) {
+                    load_location (folder.get_target_location ());
+                }
+
+                return GLib.Source.REMOVE;
+            });
         }
 
         protected override bool handle_default_button_click () {

@@ -34,6 +34,9 @@ namespace Files {
         public int lpad {get; set; default = 0;}
         public Files.File? drop_file {get; set;}
         public bool show_emblems { get; set; default = false; }
+        /* Column View sets this false: no tick/plus helpers, no tinted icon on selection and no
+         * card behind image thumbnails; the selection is shown by the row background instead */
+        public bool show_selection_helpers { get; set; default = true; }
         public ZoomLevel zoom_level {
             get {
                 return _zoom_level;
@@ -168,7 +171,7 @@ namespace Files {
             if (!widget.sensitive || !this.sensitive) {
                 state |= Gtk.StateFlags.INSENSITIVE;
             } else {
-                if (selected) {
+                if (selected && show_selection_helpers) {
                     state = Gtk.StateFlags.SELECTED;
                     state |= widget.get_state_flags ();
                 }
@@ -178,7 +181,8 @@ namespace Files {
                 }
             }
 
-            if (file.is_image ()) {
+            // No card behind thumbnails in Column View: it showed as a lighter strip on selected rows
+            if (file.is_image () && show_selection_helpers) {
                 style_context.add_class (Granite.STYLE_CLASS_CHECKERBOARD);
                 style_context.add_class (Granite.STYLE_CLASS_CARD);
             }
@@ -210,7 +214,7 @@ namespace Files {
                 }
 
                 Gdk.Rectangle helper_rect = {0, 0, 1, 1};
-                if (special_icon_name != null) {
+                if (special_icon_name != null && show_selection_helpers) {
                     helper_rect.width = helper_size;
                     helper_rect.height = helper_size;
 

@@ -20,6 +20,7 @@ namespace Files.View {
     public class Miller : Files.AbstractSlot {
         private const int END_GAP = 120; // Space for manually expanding last slot
         private const int ANIMATION_RATE_MSEC = 1000 / 60 ;
+        private const int AUTO_OPEN_DELAY_MSEC = 250;
         public unowned View.ViewContainer ctab { get; construct; }
 
         /* Need private copy of initial location as Miller
@@ -89,6 +90,14 @@ namespace Files.View {
                 vscrollbar_policy = Gtk.PolicyType.NEVER
             };
 
+            main_paned.size_allocate.connect (() => {
+                // Defer: changing the paned position during allocation would re-trigger allocation
+                Idle.add (() => {
+                    update_details_position ();
+                    return Source.REMOVE;
+                });
+            });
+
             hadj = scrolled_window.get_hadjustment ();
             hadj.notify["page-size"].connect (() => {
                 // Ignore many notififications where page_size has not changed
@@ -113,11 +122,11 @@ namespace Files.View {
         }
 
 
-        /** Creates a new slot in the host slot hpane */
-        public void add_location (GLib.File loc, View.Slot? host = null) {
+        /** Creates a new slot in the host slot hpane.
+         * Like Finder, a column opened by clicking a folder (or by auto-open) only shows the
+         * folder's contents: the keyboard focus stays in the host column (@activate false). */
+        public void add_location (GLib.File loc, View.Slot? host = null, bool activate = true) {
             var guest = new View.Slot (loc, ctab, ViewMode.MILLER_COLUMNS);
-            /* Notify view container of path change - will set tab to working and change pathbar */
-            path_changed ();
             guest.slot_number = (host != null) ? host.slot_number + 1 : 0;
             guest.colpane = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             guest.colpane.width_request = 2 * guest.width;
@@ -141,36 +150,130 @@ namespace Files.View {
             }
 
             slot_list.append (guest); // Must add to list before scrolling
+            /* Notify view container of path change - will set tab to working and change pathbar.
+             * After appending, so that the path bar and sidebar show the new (last) column */
+            path_changed ();
             update_total_width ();
-            // Must set the new slot to be  active here as the tab does not change (which normally sets its slot active)
-            guest.set_active_state (true, true);
+            if (activate || host == null) {
+                // Must set the new slot to be  active here as the tab does not change (which normally sets its slot active)
+                guest.set_active_state (true, true);
+            } else {
+                schedule_scroll_to_slot (guest, true); // Show the new column
+            }
         }
 
+        /* Switching from one previewed file to the next replaces the preview in one step, without
+         * first removing it: removing it would let the columns take the whole width for a moment
+         * (a visible jump). The new preview is swapped in once it is complete (images load
+         * asynchronously), or after PREVIEW_MAX_WAIT_MSEC. */
+        private const uint PREVIEW_DELAY_MSEC = 80; // Skip previews while keys repeat quickly
+        private const uint PREVIEW_MAX_WAIT_MSEC = 400;
+        private View.DetailsColumn? pending_details = null;
         private uint draw_file_details_timeout_id = 0;
+        private uint pending_details_timeout_id = 0;
+        private ulong pending_details_ready_id = 0;
+
         public void draw_file_details (Files.File file, Files.AbstractDirectoryView view) {
+            cancel_pending_details ();
+            if (file.is_folder ()) {
+                return;
+            }
+
+            draw_file_details_timeout_id = Timeout.add (PREVIEW_DELAY_MSEC, () => {
+                draw_file_details_timeout_id = 0;
+                var new_details = new View.DetailsColumn (file, view);
+                if (new_details.is_ready || !(details is Gtk.Widget)) {
+                    show_details (new_details);
+                    return Source.REMOVE;
+                }
+
+                pending_details = new_details;
+                pending_details_ready_id = new_details.notify["is-ready"].connect (() => {
+                    show_pending_details ();
+                });
+                pending_details_timeout_id = Timeout.add (PREVIEW_MAX_WAIT_MSEC, () => {
+                    pending_details_timeout_id = 0;
+                    show_pending_details ();
+                    return Source.REMOVE;
+                });
+
+                return Source.REMOVE;
+            });
+        }
+
+        private void show_pending_details () {
+            var new_details = pending_details;
+            cancel_pending_details (false);
+            if (new_details != null) {
+                show_details (new_details);
+            }
+        }
+
+        private void cancel_pending_details (bool destroy_pending = true) {
             if (draw_file_details_timeout_id > 0) {
                 Source.remove (draw_file_details_timeout_id);
                 draw_file_details_timeout_id = 0;
             }
 
-            if (!file.is_folder ()) {
-                draw_file_details_timeout_id = Timeout.add (200, () => {
-                    draw_file_details_timeout_id = 0;
-                    details = new View.DetailsColumn (file, view);
-                    add_side_widget (details, false, true); // Shrink but not resize
-                    // Preview pane not part of slot list so no need to update width
-                    // but need to scroll according to new available space
-                    schedule_scroll_to_slot (last_slot, true);
+            if (pending_details_timeout_id > 0) {
+                Source.remove (pending_details_timeout_id);
+                pending_details_timeout_id = 0;
+            }
 
-                    return Source.REMOVE;
-                });
+            if (pending_details != null) {
+                pending_details.disconnect (pending_details_ready_id);
+                pending_details_ready_id = 0;
+                if (destroy_pending) {
+                    pending_details.destroy (); // Cancels loading
+                }
+
+                pending_details = null;
+            }
+        }
+
+        private void show_details (View.DetailsColumn new_details) {
+            var had_details = details is Gtk.Widget;
+            if (had_details) {
+                details.destroy ();
+            }
+
+            details = new_details;
+            add_side_widget (details, true, false); // Takes all the space right of the columns
+            update_details_position ();
+            if (!had_details) {
+                // Preview pane not part of slot list so no need to update width
+                // but need to scroll according to new available space
+                schedule_scroll_to_slot (last_slot, true);
             }
         }
 
         public void clear_file_details () {
+            cancel_pending_details ();
             if (details is Gtk.Widget) {
                 details.destroy ();
+                details = null;
                 schedule_scroll_to_slot (last_slot, true);
+            }
+        }
+
+        private const int MIN_DETAILS_WIDTH = 240;
+        /* Place the divider between the columns and the preview exactly at the right edge of the
+         * last column, so that the preview fills the rest of the width (no blank gap). If the
+         * columns do not fit, the preview keeps a minimum width and the columns scroll. */
+        private void update_details_position () {
+            if (!(details is Gtk.Widget)) {
+                return;
+            }
+
+            var available = main_paned.get_allocated_width ();
+            if (available <= 1) {
+                return; // Not allocated yet; called again from size-allocate
+            }
+
+            var columns_width = total_width - END_GAP;
+            var position = int.max (0, int.min (columns_width, available - MIN_DETAILS_WIDTH));
+            if (main_paned.position != position) {
+                main_paned.position = position;
             }
         }
 
@@ -208,6 +311,7 @@ namespace Files.View {
             });
 
             this.colpane.width_request = total_width;
+            update_details_position ();
         }
 
         private uint total_width_timeout_id = 0;
@@ -216,7 +320,7 @@ namespace Files.View {
                 return;
             }
 
-            total_width_timeout_id = Timeout.add (200, () => {
+            total_width_timeout_id = Timeout.add (30, () => {
                 total_width_timeout_id = 0;
                 calculate_total_width ();
                 this.colpane.set_size_request (total_width, -1);
@@ -315,6 +419,76 @@ namespace Files.View {
             slot.path_changed.connect (on_slot_path_changed);
             slot.directory_loaded.connect (on_slot_directory_loaded);
             slot.hpane.notify["position"].connect (update_total_width);
+            connect_column_resizing (slot);
+        }
+
+        /* Finder-style column resizing with the divider on the right of each column:
+         * - drag: resize this column only (it keeps that width)
+         * - Ctrl- or Alt-drag (Option-drag in Finder): resize all columns; new columns use that width too
+         * - double-click: fit the column to its longest name (with Ctrl/Alt: all columns) */
+        private unowned View.Slot? resizing_slot = null;
+        private bool resizing_all = false;
+        private const Gdk.ModifierType RESIZE_ALL_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK;
+
+        private void connect_column_resizing (View.Slot slot) {
+            unowned var hpane = slot.hpane;
+            hpane.button_press_event.connect ((event) => {
+                if (event.window != hpane.get_handle_window () || event.button != Gdk.BUTTON_PRIMARY) {
+                    return Gdk.EVENT_PROPAGATE;
+                }
+
+                var all = (event.state & RESIZE_ALL_MODIFIERS) != 0;
+                if (event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS) {
+                    resizing_slot = null;
+                    fit_columns_to_contents (slot, all);
+                    return Gdk.EVENT_STOP;
+                } else if (event.type == Gdk.EventType.BUTTON_PRESS) {
+                    resizing_slot = slot;
+                    resizing_all = all;
+                }
+
+                return Gdk.EVENT_PROPAGATE;
+            });
+
+            hpane.button_release_event.connect ((event) => {
+                if (resizing_slot == slot) {
+                    resizing_slot = null;
+                    if (resizing_all && slot.width_set_by_user) {
+                        // Becomes the width of columns opened from now on
+                        Files.column_view_settings.set_int (
+                            "preferred-column-width", slot.column_width_to_setting (hpane.position)
+                        );
+                    }
+                }
+
+                return Gdk.EVENT_PROPAGATE;
+            });
+
+            hpane.notify["position"].connect (() => {
+                if (resizing_slot != slot) {
+                    return; // Not a user drag of this divider
+                }
+
+                slot.width_set_by_user = true;
+                if (resizing_all) {
+                    var position = hpane.position;
+                    slot_list.@foreach ((s) => {
+                        if (s != slot && s.hpane.position != position) {
+                            s.width_set_by_user = true;
+                            s.hpane.position = position;
+                        }
+                    });
+                }
+            });
+        }
+
+        private void fit_columns_to_contents (View.Slot clicked, bool all) {
+            slot_list.@foreach ((s) => {
+                if (all || s == clicked) {
+                    s.width_set_by_user = true;
+                    s.hpane.position = s.fit_to_contents_width ();
+                }
+            });
         }
 
         private void disconnect_slot_signals (Slot slot) {
@@ -334,8 +508,11 @@ namespace Files.View {
                 /* Start a new tree with root at loc */
                 change_path (loc, true);
             } else {
-                /* Just add another column to the end. */
-                add_location (loc, slot);
+                /* Just add another column to the end. Opening with the keyboard (Enter) moves into
+                 * the new column; a click leaves the focus in the clicked column, like Finder */
+                var event = Gtk.get_current_event ();
+                var by_key = event != null && event.type == Gdk.EventType.KEY_PRESS;
+                add_location (loc, slot, by_key || slot != current_slot);
             }
         }
 
@@ -443,6 +620,14 @@ namespace Files.View {
                         clear_file_details ();
                     }
 
+                    /* Like Finder: leave this column without a selection (and so close the columns
+                     * after it); the folder it shows stays selected in the previous column */
+                    var leaving = current_slot;
+                    leaving.set_all_selected (false);
+                    if (leaving != last_slot) {
+                        truncate_list_after_slot ((View.Slot) leaving);
+                    }
+
                     to_activate = slot_list.nth_data (current_position - 1);
                 }
 
@@ -465,7 +650,10 @@ namespace Files.View {
                 if (next_location != null && next_location.equal (current_location)) {
                     to_activate = slot_list.nth_data (current_position + 1);
                 } else if (selected_file.is_folder ()) {
+                    // Like Finder: open the folder's column and move straight into it
                     add_location (current_location, current_slot);
+                    last_slot.focus_first_for_empty_selection (true);
+                    schedule_auto_open (last_slot, null, false);
                     return true;
                 }
             } else if (keyval == Gdk.Key.BackSpace) {
@@ -484,19 +672,66 @@ namespace Files.View {
             if (to_activate != null) {
                 to_activate.active ();
                 to_activate.focus_first_for_empty_selection (true); /* Selects as well as focusses */
+                if (keyval == down_key) {
+                    schedule_auto_open (to_activate, null, false); // Preview the selected folder, like Finder
+                }
             }
 
             return false;
         }
 
+        /* Like Finder: when a single folder gets selected in the active column (e.g. with the arrow
+         * keys), show its contents in the next column after a short pause. Mouse clicks open the
+         * column immediately on release, so the timeout then finds it already open and does nothing. */
+        private uint auto_open_timeout_id = 0;
+        private void schedule_auto_open (View.Slot source, GLib.List<Files.File>? files = null, bool check_files = true) {
+            if (auto_open_timeout_id > 0) {
+                Source.remove (auto_open_timeout_id);
+                auto_open_timeout_id = 0;
+            }
+
+            if (check_files && (files == null || files.next != null || !files.data.is_folder ())) {
+                return;
+            }
+
+            auto_open_timeout_id = Timeout.add (AUTO_OPEN_DELAY_MSEC, () => {
+                auto_open_timeout_id = 0;
+                if (source != current_slot || source.directory == null ||
+                    slot_list.index (source) < 0 || source.get_directory_view ().renaming) {
+
+                    return Source.REMOVE;
+                }
+
+                // Only if a single folder is (still) selected and its column is not open yet
+                unowned var selected = source.get_selected_files ();
+                if (selected == null || selected.next != null || !selected.data.is_folder ()) {
+                    return Source.REMOVE;
+                }
+
+                var folder_location = selected.data.get_target_location ();
+
+                var next_slot = slot_list.nth_data (source.slot_number + 1);
+                if (next_slot != null && next_slot.location.equal (folder_location)) {
+                    return Source.REMOVE;
+                }
+
+                add_location (folder_location, source, false); // Focus stays in this column
+                return Source.REMOVE;
+            });
+        }
+
         private void on_slot_selection_changed (AbstractSlot source, GLib.List<Files.File> files) {
+            if (source == current_slot && source is View.Slot) {
+                schedule_auto_open ((View.Slot) source, files);
+            }
+
             if (source == current_slot) {
-                clear_file_details ();
-
                 if (Files.Preferences.get_default ().show_file_preview &&
-                    files.length () == 1) {
-
+                    files.length () == 1 && !files.data.is_folder ()) {
+                    // Keeps the current preview until the new one replaces it
                     draw_file_details (files.data, current_slot.get_directory_view ());
+                } else {
+                    clear_file_details ();
                 }
             }
 
@@ -524,7 +759,7 @@ namespace Files.View {
                 GLib.Source.remove (scroll_to_slot_timeout_id);
             }
 
-            scroll_to_slot_timeout_id = GLib.Timeout.add (200, () => {
+            scroll_to_slot_timeout_id = GLib.Timeout.add (30, () => {
                 /* Wait until slot realized and loaded before scrolling
                  * Cannot accurately scroll until directory finishes loading because width will change
                  * according the length of the longest filename */
@@ -643,7 +878,12 @@ namespace Files.View {
             if (total_width_timeout_id > 0) {
                 GLib.Source.remove (total_width_timeout_id);
             }
+            if (auto_open_timeout_id > 0) {
+                GLib.Source.remove (auto_open_timeout_id);
+                auto_open_timeout_id = 0;
+            }
 
+            cancel_pending_details ();
             truncate_list_after_slot (slot_list.first ().data);
         }
 
@@ -658,18 +898,21 @@ namespace Files.View {
         /* Animation functions */
 
         private uint animation_timeout_source_id = 0;
+        private const int64 ANIMATION_DURATION_USEC = 180000;
         private void smooth_adjustment_to (Gtk.Adjustment adj, double final) {
             cancel_animation ();
 
             var initial = adj.value;
             var to_do = final - initial;
+            if (to_do.abs () < 1.0) {
+                adj.value = final;
+                return;
+            }
 
-            double factor;
-            var to_do_abs = to_do.abs ();
-
-            double newvalue = 0;
+            var start_time = GLib.get_monotonic_time ();
             var old_adj_value = adj.value;
 
+            /* Time-based ease-out so that the duration does not depend on the scroll distance */
             animation_timeout_source_id = Timeout.add (ANIMATION_RATE_MSEC, () => {
                 /* If the user move it at the same time, just stop the animation */
                 if (old_adj_value != adj.value) {
@@ -677,17 +920,14 @@ namespace Files.View {
                     return GLib.Source.REMOVE;
                 }
 
-                if (newvalue >= to_do_abs) {
-                    /* to be sure that there is not a little problem */
+                var progress = (double)(GLib.get_monotonic_time () - start_time) / ANIMATION_DURATION_USEC;
+                if (progress >= 1.0) {
                     adj.value = final;
                     animation_timeout_source_id = 0;
                     return GLib.Source.REMOVE;
                 }
 
-                newvalue += 10;
-                adj.value = initial +
-                            Math.sin ((newvalue / to_do_abs) * Math.PI / 2) * to_do;
-
+                adj.value = initial + Math.sin (progress * Math.PI / 2) * to_do;
                 old_adj_value = adj.value;
                 return GLib.Source.CONTINUE;
             });
