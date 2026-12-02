@@ -81,6 +81,7 @@ public class Files.View.Window : Hdy.ApplicationWindow {
     private Gtk.MenuButton tab_history_button;
     private Gtk.Paned lside_pane;
     private Hdy.HeaderBar headerbar;
+    private Hdy.HeaderBar sidebar_headerbar;
     private SidebarInterface sidebar;
 
     private unowned UndoManager undo_manager;
@@ -210,9 +211,7 @@ public class Files.View.Window : Hdy.ApplicationWindow {
             button_forward.tooltip_markup = Granite.markup_accel_tooltip ({"<Alt>Right"}, _("Next"));
         }
 
-        view_switcher = new Chrome.ViewSwitcher ((SimpleAction)lookup_action ("view-mode")) {
-            margin_end = 20
-        };
+        view_switcher = new Chrome.ViewSwitcher ((SimpleAction)lookup_action ("view-mode"));
 
         var app_preferences = new Settings ("io.elementary.files.preferences");
         view_switcher.set_mode (app_preferences.get_enum ("default-viewmode"));
@@ -222,20 +221,46 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         var app_menu = new AppMenu ();
 
         var menu_button = new Gtk.MenuButton () {
-            image = new Gtk.Image.from_icon_name ("open-menu", Gtk.IconSize.LARGE_TOOLBAR),
+            image = new Gtk.Image.from_icon_name ("open-menu-symbolic", Gtk.IconSize.BUTTON),
             popover = app_menu,
-            tooltip_text = _("Menu")
+            tooltip_text = _("Main Menu"),
+            valign = Gtk.Align.CENTER
         };
+        menu_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+
+        var search_button = new Gtk.Button.from_icon_name ("edit-find-symbolic", Gtk.IconSize.BUTTON) {
+            action_name = "win.find",
+            action_target = new Variant.string (""),
+            tooltip_markup = Granite.markup_accel_tooltip ({"<Ctrl>F"}, _("Search")),
+            valign = Gtk.Align.CENTER
+        };
+        search_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+
+        /* Nautilus-style split header: the sidebar has its own header bar (title and main
+         * menu) and the content header bar holds navigation, path bar, search and view.
+         * The header group splits the window buttons between the two. */
+        sidebar_headerbar = new Hdy.HeaderBar () {
+            show_close_button = true,
+            title = "File Explorer"
+        };
+        sidebar_headerbar.pack_end (menu_button);
+        sidebar_headerbar.get_style_context ().add_class ("sidebar-headerbar");
 
         headerbar = new Hdy.HeaderBar () {
             show_close_button = true,
-            custom_title = new Gtk.Label (null)
+            custom_title = new Gtk.Label (null),
+            hexpand = true
         };
+        headerbar.get_style_context ().add_class ("files-content-header");
         headerbar.pack_start (button_back);
         headerbar.pack_start (button_forward);
-        headerbar.pack_start (view_switcher);
         headerbar.pack_start (location_bar);
-        headerbar.pack_end (menu_button);
+        headerbar.pack_end (view_switcher);
+        headerbar.pack_end (search_button);
+
+        var header_group = new Hdy.HeaderGroup ();
+        header_group.add_header_bar (sidebar_headerbar);
+        header_group.add_header_bar (headerbar);
 
         tab_view = new Hdy.TabView () {
             menu_model = new Menu ()
@@ -259,7 +284,7 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         };
 
         var tab_bar = new Hdy.TabBar () {
-            autohide = false,
+            autohide = true, // Like Nautilus, only show the tab row when there is more than one tab
             expand_tabs = false,
             inverted = true,
             start_action_widget = new_tab_button,
@@ -268,6 +293,7 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         };
 
         var tab_box = new Gtk.Box (VERTICAL, 0);
+        tab_box.get_style_context ().add_class ("files-content");
         tab_box.add (tab_bar);
         tab_box.add (tab_view);
 
@@ -278,15 +304,20 @@ public class Files.View.Window : Hdy.ApplicationWindow {
             expand = true,
             position = app_preferences.get_int ("sidebar-width")
         };
-        lside_pane.pack1 (sidebar, false, false);
-        lside_pane.pack2 (tab_box, true, true);
+        var sidebar_box = new Gtk.Box (VERTICAL, 0);
+        sidebar_box.get_style_context ().add_class ("sidebar-pane");
+        sidebar_box.add (sidebar_headerbar);
+        sidebar_box.add ((Gtk.Widget) sidebar);
 
-        var grid = new Gtk.Grid ();
-        grid.attach (headerbar, 0, 0);
-        grid.attach (lside_pane, 0, 1);
-        grid.show_all ();
+        var content_box = new Gtk.Box (VERTICAL, 0);
+        content_box.add (headerbar);
+        content_box.add (tab_box);
 
-        add (grid);
+        lside_pane.pack1 (sidebar_box, false, false);
+        lside_pane.pack2 (content_box, true, true);
+        lside_pane.show_all ();
+
+        add (lside_pane);
 
         button_forward.slow_press.connect (() => {
             get_action_group ("win").activate_action ("forward", new Variant.int32 (1));
@@ -1310,7 +1341,7 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         button_back.sensitive = current_container.can_go_back;
         button_forward.sensitive = (current_container.can_show_folder && current_container.can_go_forward);
 
-        location_bar.set_display_path (current_container.uri);
+        location_bar.set_display_path (displayed_uri ());
 
         /* Update viewmode switch, action state and settings */
         var mode = current_container.view_mode;
@@ -1356,11 +1387,21 @@ public class Files.View.Window : Hdy.ApplicationWindow {
         button_forward.menu = forward_menu;
     }
 
+    /* The folder shown in the path bar and highlighted in the sidebar: in Column View the folder
+     * of the last column, otherwise the current folder */
+    private string displayed_uri () {
+        var tip_uri = current_container.get_tip_uri ();
+        return tip_uri != "" ? tip_uri : current_container.uri;
+    }
+
     private void update_labels (string uri) {
         if (current_container != null) { /* Can happen during restore */
-            /* oskarframes build marker: visible in GNOME overview / Alt+Tab */
-            title = current_container.tab_name + " · oskarframes";
-            sidebar.sync_uri (uri);
+            title = current_container.tab_name; /* Shown in GNOME overview / Alt+Tab, like Nautilus */
+            /* Column View: show the deepest open folder (like Finder's path of the selection),
+             * also when it was opened by a click and the focus stayed in the column before */
+            var shown_uri = displayed_uri ();
+            sidebar.sync_uri (shown_uri);
+            location_bar.set_display_path (shown_uri);
         }
     }
 

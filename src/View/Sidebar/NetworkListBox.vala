@@ -55,6 +55,13 @@ public class Sidebar.NetworkListBox : Gtk.Box, Sidebar.SidebarListInterface {
     }
 
     private int network_sort_func (Gtk.ListBoxRow? row1, Gtk.ListBoxRow? row2) {
+        // "Other Locations" always comes last, like in Nautilus
+        var last1 = row1 != null && (row1 is BookmarkRow) && ((BookmarkRow)row1).uri == Files.NETWORK_URI;
+        var last2 = row2 != null && (row2 is BookmarkRow) && ((BookmarkRow)row2).uri == Files.NETWORK_URI;
+        if (last1 != last2) {
+            return last1 ? 1 : -1;
+        }
+
         var key1 = row1 != null && (row1 is AbstractMountableRow) ? ((AbstractMountableRow)row1).sort_key : "";
         var key2 = row2 != null && (row2 is AbstractMountableRow) ? ((AbstractMountableRow)row2).sort_key : "";
 
@@ -127,9 +134,9 @@ public class Sidebar.NetworkListBox : Gtk.Box, Sidebar.SidebarListInterface {
         }
 
         var row = add_bookmark (
-            _("Entire Network"),
+            _("Other Locations"),
             Files.NETWORK_URI,
-            new ThemedIcon (Files.ICON_NETWORK),
+            new ThemedIcon ("list-add-symbolic"),
             true,
             true,
             null,
@@ -137,7 +144,7 @@ public class Sidebar.NetworkListBox : Gtk.Box, Sidebar.SidebarListInterface {
         );
 
         row.set_tooltip_markup (
-            Granite.markup_accel_tooltip ({"<Alt>N"}, _("Browse the contents of the network"))
+            Granite.markup_accel_tooltip ({"<Alt>N"}, _("Browse the network and connect to servers"))
         );
 
         foreach (unowned Mount mount in VolumeMonitor.@get ().get_mounts ()) {

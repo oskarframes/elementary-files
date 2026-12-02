@@ -149,7 +149,7 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
         }
         label_stack.visible_child_name = "label";
 
-        icon = new Gtk.Image.from_gicon (gicon, Gtk.IconSize.MENU);
+        icon = new Gtk.Image.from_gicon (to_symbolic (gicon), Gtk.IconSize.MENU);
         icon_label_grid = new Gtk.Grid () {
             column_spacing = 6
         };
@@ -157,7 +157,9 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
         icon_label_grid.attach (icon, 0, 0, 1, 2);
         icon_label_grid.add (label_stack);
 
-        content_grid = new Gtk.Grid ();
+        content_grid = new Gtk.Grid () {
+            valign = Gtk.Align.CENTER // Keep icon and label vertically centred in taller rows
+        };
         content_grid.attach (icon_label_grid, 0, 0);
 
         var event_box = new Gtk.EventBox ();
@@ -177,7 +179,7 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
         button_controller.released.connect (on_button_release_event);
 
         notify["gicon"].connect (() => {
-            icon.set_from_gicon (gicon, Gtk.IconSize.MENU);
+            icon.set_from_gicon (to_symbolic (gicon), Gtk.IconSize.MENU);
         });
 
         notify["custom-name"].connect (() => {
@@ -218,6 +220,28 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
         insert_action_group ("bookmark", action_group);
 
         ((Gtk.Application) Application.get_default ()).set_accels_for_action ("bookmark.rename", { "F2" });
+    }
+
+    /* Like Nautilus, show symbolic icons in the sidebar. Themed icons are given their
+     * "-symbolic" variants first, keeping the original names as fallbacks. */
+    private static Icon to_symbolic (Icon gicon) {
+        if (!(gicon is ThemedIcon)) {
+            return gicon;
+        }
+
+        var names = ((ThemedIcon) gicon).get_names ();
+        string[] symbolic_names = {};
+        foreach (unowned var name in names) {
+            if (!name.has_suffix ("-symbolic")) {
+                symbolic_names += name + "-symbolic";
+            }
+        }
+
+        foreach (unowned var name in names) {
+            symbolic_names += name;
+        }
+
+        return new ThemedIcon.from_names (symbolic_names);
     }
 
     protected override void update_plugin_data (Files.SidebarPluginItem item) {
@@ -500,7 +524,8 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
                 previous_item.reveal_drop_target (false);
             }
 
-            var row_height = icon_label_grid.get_allocated_height ();
+            // Use the whole row (not just the icon/label) so the drop zones scale with the row height
+            var row_height = get_allocated_height ();
             bool reveal = false;
 
             current_suggested_action = Gdk.DragAction.DEFAULT;
@@ -513,9 +538,11 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
                     break;
 
                 case "text/uri-list": // File(s) being dragged
+                    // Dropping a folder on the lower part of a row adds it as a bookmark below
+                    // that row; dropping it on the rest of the row moves/copies files into it.
                     reveal = can_insert_after &&
                              (next_item == null || next_item.can_insert_before) &&
-                              y > row_height - 1;
+                              y > row_height * 2 / 3;
 
                     // When dropping onto a row, determine what actions are possible
                     if (target_file != null && !reveal && drop_file_list != null) {

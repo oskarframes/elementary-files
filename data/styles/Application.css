@@ -32,3 +32,168 @@ list.boxed-list > row:last-child {
     border-bottom-right-radius: 6px;
     border-bottom-width: 0;
 }
+
+/* ---- Nautilus-like sidebar (libadwaita "navigation-sidebar" look) ---- */
+.sidebar-pane,
+.sidebar-pane .sidebar,
+.sidebar-pane .sidebar list,
+.sidebar-pane .sidebar scrolledwindow,
+.sidebar-pane .sidebar viewport {
+    background-color: @theme_bg_color;
+    background-image: none;
+}
+
+.sidebar-pane .sidebar {
+    border: none;
+}
+
+.sidebar-pane .sidebar list row {
+    min-height: 36px;
+    padding: 0 8px;
+    margin: 1px 6px;
+    border-radius: 8px;
+    color: @theme_text_color;
+}
+
+.sidebar-pane .sidebar list row:hover {
+    background-color: alpha(@theme_text_color, 0.07);
+}
+
+.sidebar-pane .sidebar list row:active {
+    background-color: alpha(@theme_text_color, 0.16);
+}
+
+.sidebar-pane .sidebar list row:selected,
+.sidebar-pane .sidebar list row:selected:focus {
+    background-color: alpha(@theme_text_color, 0.10);
+    color: @theme_text_color;
+}
+
+.sidebar-pane .sidebar list row:selected:hover {
+    background-color: alpha(@theme_text_color, 0.13);
+}
+
+.sidebar-pane .sidebar list row:selected label,
+.sidebar-pane .sidebar list row:selected image {
+    color: @theme_text_color;
+}
+
+/* ~9px between icon and label like Nautilus (the row grid already has 6px spacing) */
+.sidebar-pane .sidebar list row image {
+    margin-right: 3px;
+    -gtk-icon-transform: none;
+}
+
+.sidebar-pane .sidebar list row button {
+    min-height: 24px;
+    min-width: 24px;
+    padding: 0;
+    border-radius: 6px;
+}
+
+.sidebar-pane .sidebar separator.horizontal {
+    background-color: alpha(@theme_text_color, 0.12);
+    margin: 6px 14px;
+    min-height: 1px;
+}
+
+/* Sidebar header bar blends into the sidebar like in Nautilus */
+.sidebar-pane headerbar.sidebar-headerbar {
+    background-color: @theme_bg_color;
+    background-image: none;
+    box-shadow: none;
+    border-bottom-color: transparent;
+}
+
+.sidebar-pane headerbar.sidebar-headerbar .title {
+    font-weight: bold;
+}
+
+/* ---- File views: Nautilus-like subdued selection (accent at ~22%, normal text colour) ---- */
+treeview.files-view.view:selected,
+treeview.files-view.view:selected:focus,
+treeview.files-view.view:selected:backdrop,
+iconview.files-view.view:selected,
+iconview.files-view.view:selected:focus,
+iconview.files-view.view:selected:backdrop {
+    background-color: alpha(@theme_selected_bg_color, 0.22);
+    color: @theme_text_color;
+}
+
+treeview.files-view.view:selected:hover,
+iconview.files-view.view:selected:hover {
+    background-color: alpha(@theme_selected_bg_color, 0.30);
+}
+
+/* Column view: selected rows (including the open parent folder in earlier columns) get a
+ * green accent row background; no focus frame/outline is drawn around the cursor row */
+treeview.files-column-view.view {
+    outline-color: transparent;
+    outline-width: 0;
+    outline-style: none;
+}
+
+treeview.files-column-view.view:selected,
+treeview.files-column-view.view:selected:focus,
+treeview.files-column-view.view:selected:backdrop {
+    background-color: alpha(@theme_selected_bg_color, 0.25); /* ~#293716 on #1e1e1e like Nautilus */
+    color: @theme_text_color;
+    outline-color: transparent;
+}
+
+treeview.files-column-view.view:selected:hover {
+    background-color: alpha(@theme_selected_bg_color, 0.32);
+}
+
+/* Brighter separation lines between the columns. Only recolour the 1px line image: the
+ * separator also has an invisible padding (grab area) that must stay transparent. */
+.files-content paned > separator {
+    background-color: transparent;
+    background-image: image(alpha(@theme_text_color, 0.16));
+}
+
+/* ---- Rounded "island" look (like Nautilus 45+ / Finder) ----
+ * Selected rows are drawn as rounded pills inset from the column edges: a transparent border
+ * makes the inset and background-clip keeps the background inside it. */
+treeview.files-column-view.view:selected,
+iconview.files-view.view:selected {
+    border-radius: 8px;
+    border-style: solid;
+    border-color: transparent;
+    background-clip: padding-box;
+}
+
+treeview.files-column-view.view:selected {
+    border-width: 2px 6px;
+}
+
+/* List view: GTK3 draws each cell of a multi-column row separately, so rounded corners would
+ * split the row into pills; keep the full-width row, just without the focus frame */
+treeview.files-view.view {
+    outline-style: none;
+    outline-width: 0;
+}
+
+iconview.files-view.view:selected {
+    border-width: 2px;
+    border-radius: 10px;
+}
+
+/* Text file preview as a rounded card: GTK3 cannot clip the text view to rounded corners, so
+ * the scrolled window draws the card and the text view is transparent */
+scrolledwindow.files-preview-text {
+    background-color: alpha(@theme_text_color, 0.05);
+    border-radius: 10px;
+}
+
+scrolledwindow.files-preview-text textview,
+scrolledwindow.files-preview-text textview text {
+    background-color: transparent;
+}
+
+/* Rounder header bar controls (path bar, buttons) */
+headerbar.files-content-header entry,
+headerbar.files-content-header button,
+.sidebar-pane headerbar.sidebar-headerbar button {
+    border-radius: 8px;
+}

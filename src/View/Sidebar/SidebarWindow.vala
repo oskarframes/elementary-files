@@ -29,105 +29,49 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
     }
 
     construct {
+        /* A place is highlighted only after it was clicked in the sidebar,
+         * and only while that place is shown. Navigating through folders never highlights one */
+        path_change_request.connect ((uri, flag) => {
+            if (flag == Files.OpenFlag.DEFAULT) {
+                clicked_uri = uri;
+            }
+        });
+
         bookmark_listbox = new BookmarkListBox (this);
         device_listbox = new DeviceListBox (this);
         network_listbox = new NetworkListBox (this);
 
-        var bookmark_expander = new SidebarExpander (_("Bookmarks")) {
-            tooltip_text = _("Common places plus saved folders and files")
-        };
-
-        var bookmark_revealer = new Gtk.Revealer () {
-            child = bookmark_listbox
-        };
-
-        /// TRANSLATORS: Generic term for collection of storage devices, mount points, etc.
-        var device_expander = new SidebarExpander (_("Storage")) {
-            tooltip_text = _("Internal and connected storage devices")
-        };
-
-        var device_revealer = new Gtk.Revealer () {
-            child = device_listbox
-        };
-
-        var network_expander = new SidebarExpander (_("Network")) {
-            tooltip_text = _("Devices and places available via a network"),
-            no_show_all = Files.is_admin ()
-        };
-
-        var network_revealer = new Gtk.Revealer () {
-            child = network_listbox
-        };
-
+        /* Nautilus-style flat list: no collapsible section headers, just a separator between
+         * places/bookmarks and devices. Network shares follow the devices, and the
+         * "Other Locations" row (network browsing, Connect to Server) comes last. */
         var bookmarklists_box = new Gtk.Box (VERTICAL, 0) {
-            vexpand = true
+            vexpand = true,
+            margin_top = 6,
+            margin_bottom = 6
         };
-        bookmarklists_box.add (bookmark_expander);
-        bookmarklists_box.add (bookmark_revealer);
-        bookmarklists_box.add (device_expander);
-        bookmarklists_box.add (device_revealer);
-        bookmarklists_box.add (network_expander);
-        bookmarklists_box.add (network_revealer);
+        bookmarklists_box.add (bookmark_listbox);
+        bookmarklists_box.add (new Gtk.Separator (HORIZONTAL));
+        bookmarklists_box.add (device_listbox);
+        bookmarklists_box.add (network_listbox);
 
         scrolled_window = new Gtk.ScrolledWindow (null, null) {
             child = bookmarklists_box,
-            hscrollbar_policy = Gtk.PolicyType.NEVER
+            hscrollbar_policy = Gtk.PolicyType.NEVER,
+            vexpand = true
         };
-
-        var connect_server_box = new Gtk.Box (HORIZONTAL, 0);
-        connect_server_box.add (new Gtk.Image.from_icon_name ("network-server-symbolic", MENU));
-        connect_server_box.add (new Gtk.Label (_("Connect Server…")));
-
-        var connect_server_button = new Gtk.Button () {
-            action_name = "win.go-to",
-            action_target = "SERVER",
-            child = connect_server_box,
-            hexpand = true,
-            tooltip_markup = Granite.markup_accel_tooltip (
-                ((Gtk.Application) GLib.Application.get_default ()).get_accels_for_action ("win.go-to::SERVER")
-            )
-        };
-
-        var action_bar = new Gtk.ActionBar ();
-        action_bar.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
-        action_bar.add (connect_server_button);
 
         orientation = Gtk.Orientation.VERTICAL;
 
         width_request = app_preferences.get_int ("minimum-sidebar-width");
         get_style_context ().add_class (Gtk.STYLE_CLASS_SIDEBAR);
+        get_style_context ().add_class ("navigation-sidebar");
         add (scrolled_window);
-
-        //For now hide action bar when admin. This might need revisiting if other actions are added
-        if (!Files.is_admin ()) {
-            add (action_bar);
-        }
 
         plugins.sidebar_loaded (this);
 
         reload ();
 
         show_all ();
-
-        app_preferences.bind (
-            "sidebar-cat-personal-expander", bookmark_expander, "active", DEFAULT
-        );
-        app_preferences.bind (
-            "sidebar-cat-devices-expander", device_expander, "active", DEFAULT
-        );
-        app_preferences.bind (
-            "sidebar-cat-network-expander", network_expander, "active", DEFAULT
-        );
-
-        bookmark_expander.bind_property (
-            "active", bookmark_revealer, "reveal-child", SYNC_CREATE
-        );
-        device_expander.bind_property (
-            "active", device_revealer, "reveal-child", SYNC_CREATE
-        );
-        network_expander.bind_property (
-            "active", network_revealer, "reveal-child", SYNC_CREATE
-        );
     }
 
     private void refresh (bool bookmarks = true, bool devices = true, bool network = true) {
@@ -191,10 +135,34 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
         return true;
     }
 
+    private string? clicked_uri = null;
+
+    private static bool same_location (string uri_a, string uri_b) {
+        return GLib.File.new_for_uri (uri_a).equal (GLib.File.new_for_uri (uri_b));
+    }
+
     uint sync_timeout_id = 0;
     public void sync_uri (string location) {
         if (sync_timeout_id > 0) {
             Source.remove (sync_timeout_id);
+        }
+
+        if (clicked_uri == null || !same_location (clicked_uri, location)) {
+            clicked_uri = null; // Navigated elsewhere: coming back through folders does not re-highlight
+            selected_uri = "";
+            sync_timeout_id = Timeout.add (100, () => {
+                if (loading) {
+                    return Source.CONTINUE;
+                }
+
+                sync_timeout_id = 0;
+                bookmark_listbox.unselect_all_items ();
+                device_listbox.unselect_all_items ();
+                network_listbox.unselect_all_items ();
+                return Source.REMOVE;
+            });
+
+            return;
         }
 
         selected_uri = location;

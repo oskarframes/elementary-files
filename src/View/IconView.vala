@@ -48,7 +48,8 @@ public class Files.IconView : Files.AbstractDirectoryView {
         };
 
         icon_renderer = new IconRenderer () {
-            show_emblems = true
+            show_emblems = true,
+            show_selection_helpers = false // Nautilus style: no tick or tint, selection is a background
         };
 
         tree.pack_start (icon_renderer, false);

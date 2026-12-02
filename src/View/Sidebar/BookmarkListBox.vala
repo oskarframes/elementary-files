@@ -126,23 +126,6 @@ public class Sidebar.BookmarkListBox : Gtk.Box, Sidebar.SidebarListInterface {
         }
         catch (ConvertError e) {}
 
-        if (home_uri != "") {
-            row = add_bookmark (
-                _("Home"),
-                home_uri,
-                new ThemedIcon (Files.ICON_HOME),
-                true,
-                true
-            );
-
-            row.set_tooltip_markup (
-                Granite.markup_accel_tooltip ({"<Alt>Home"}, _("View the home folder"))
-            );
-
-            row.can_insert_before = false;
-            row.can_insert_after = false;
-        }
-
         if (Files.FileUtils.protocol_is_supported ("recent")) {
             row = add_bookmark (
                 _(Files.PROTOCOL_NAME_RECENT),
@@ -154,6 +137,23 @@ public class Sidebar.BookmarkListBox : Gtk.Box, Sidebar.SidebarListInterface {
 
             row.set_tooltip_markup (
                 Granite.markup_accel_tooltip ({"<Alt>R"}, _("View the list of recently used files"))
+            );
+
+            row.can_insert_before = false;
+            row.can_insert_after = false;
+        }
+
+        if (home_uri != "") {
+            row = add_bookmark (
+                _("Home"),
+                home_uri,
+                new ThemedIcon (Files.ICON_HOME),
+                true,
+                true
+            );
+
+            row.set_tooltip_markup (
+                Granite.markup_accel_tooltip ({"<Alt>Home"}, _("View the home folder"))
             );
 
             row.can_insert_before = false;

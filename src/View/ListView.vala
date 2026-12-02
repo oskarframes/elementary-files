@@ -39,7 +39,9 @@ namespace Files {
         }
 
         protected override void set_up_icon_renderer () {
-            icon_renderer = new IconRenderer ();
+            icon_renderer = new IconRenderer () {
+                show_selection_helpers = false // Nautilus style: no tick or tint, selection is a background
+            };
         }
 
         private void connect_additional_signals () {

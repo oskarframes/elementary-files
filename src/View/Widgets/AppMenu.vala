@@ -88,6 +88,13 @@ public class Files.AppMenu : Gtk.Popover {
         undo_accels = app_instance.get_accels_for_action ("win.undo");
         redo_accels = app_instance.get_accels_for_action ("win.redo");
 
+        // Replaces the "Connect Server…" button that used to sit at the bottom of the sidebar
+        var connect_server_button = new Gtk.ModelButton () {
+            text = _("Connect Server…"),
+            action_name = "win.go-to",
+            action_target = new Variant.string ("SERVER")
+        };
+
         var double_click_button = new Granite.SwitchModelButton (_("Double-click to Navigate")) {
             description = _("Double-click on a folder opens it, single-click selects it"),
             action_name = "win.singleclick-select"
@@ -145,6 +152,8 @@ public class Files.AppMenu : Gtk.Popover {
         menu_box.add (icon_size_box);
         menu_box.add (undo_redo_box);
         menu_box.add (new Gtk.Separator (HORIZONTAL) { margin_bottom = 3 });
+        menu_box.add (connect_server_button);
+        menu_box.add (new Gtk.Separator (HORIZONTAL) { margin_top = 3, margin_bottom = 3 });
         menu_box.add (double_click_button);
         menu_box.add (folders_before_files);
         menu_box.add (restore_tabs);

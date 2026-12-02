@@ -1,0 +1,18 @@
+/* Loaded only with a dark theme: Nautilus-like dark content area (#1e1e1e) that is darker
+ * than the sidebar, with the content header bar blending into it.
+ * Selected rows are excluded: this provider is added after Application.css at the same
+ * priority, so it would otherwise override the selection colour. Scrolled windows are left
+ * alone because the cell renderers draw their backgrounds with the scrolled window's style. */
+.files-content,
+.files-content viewport,
+treeview.files-view.view:not(:selected),
+iconview.files-view.view:not(:selected),
+headerbar.files-content-header {
+    background-color: #1e1e1e;
+    background-image: none;
+}
+
+headerbar.files-content-header {
+    box-shadow: none;
+    border-bottom-color: alpha(black, 0.36);
+}

@@ -143,9 +143,26 @@ namespace Files.View.Chrome {
         }
 
         protected override bool after_bread_focus_out_event (Gdk.EventFocus event) {
-            if (search_results.is_active) {
+            if (search_results.is_active && search_results.visible) {
                 bread.hide_breadcrumbs = true;
             } else {
+                /* A search without visible results (e.g. no matches) ends when the entry loses focus,
+                 * otherwise the search text stayed in the path bar and search mode got stuck */
+                if (search_results.is_active) {
+                    cancel_search ();
+                    // Clearing the entry text afterwards switches search mode back on, so end it
+                    // once the focus change has been fully processed
+                    Idle.add (() => {
+                        if (!bread.has_focus && !search_results.is_active) {
+                            search_mode = false;
+                            show_refresh_icon ();
+                            bread.queue_draw ();
+                        }
+
+                        return Source.REMOVE;
+                    });
+                }
+
                 base.after_bread_focus_out_event (event);
                 search_mode = false;
                 show_refresh_icon ();
@@ -245,7 +262,9 @@ namespace Files.View.Chrome {
                     return false;
                 }
             } else {
-                /* repeat search with new settings */
+                /* Already searching: make sure the entry has the focus (e.g. search button pressed
+                 * again) and repeat the search with new settings */
+                set_focussed ();
                 search_results.search (bread.get_entry_text (), search_location);
             }
             return true;
@@ -305,11 +324,9 @@ namespace Files.View.Chrome {
                 return;
             }
 
-            try {
-                bread.hide_breadcrumbs = GLib.Filename.from_uri (displayed_path) == Environment.get_home_dir ();
-            } catch (Error e) {
-                bread.hide_breadcrumbs = false;
-            }
+            // Like Nautilus, always show the location (upstream hid the breadcrumbs in the home folder
+            // and showed a "Search or Type Path" placeholder instead). Search has its own button.
+            bread.hide_breadcrumbs = false;
 
             if (bread.hide_breadcrumbs) {
                 show_placeholder ();

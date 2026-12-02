@@ -34,6 +34,8 @@ public class Files.Application : Gtk.Application {
     private Progress.UIHandler progress_handler;
     private ClipboardManager clipboard;
     private Gtk.RecentManager recent;
+    private Gtk.CssProvider? dark_provider = null;
+    private bool dark_style_applied = false;
 
     private const int MARLIN_ACCEL_MAP_SAVE_DELAY = 15;
     private const uint MAX_WINDOWS = 25;
@@ -167,11 +169,37 @@ public class Files.Application : Gtk.Application {
             Files.EmblemRenderer.clear_cache ();
         });
 
+        /* Nautilus-like darker content area, only for dark themes (e.g. Yaru-*-dark or prefer-dark) */
+        dark_provider = new Gtk.CssProvider ();
+        dark_provider.load_from_resource ("/io/elementary/files/Dark.css");
+        update_dark_style ();
+        gtk_settings.notify["gtk-theme-name"].connect (update_dark_style);
+        gtk_settings.notify["gtk-application-prefer-dark-theme"].connect (update_dark_style);
+
         var quit_action = new SimpleAction ("quit", null);
         quit_action.activate.connect (quit);
         add_action (quit_action);
 
         set_accels_for_action ("app.quit", { "<Ctrl>Q" });
+    }
+
+    private void update_dark_style () {
+        var gtk_settings = Gtk.Settings.get_default ();
+        var theme_name = gtk_settings.gtk_theme_name != null ? gtk_settings.gtk_theme_name.down () : "";
+        var dark = gtk_settings.gtk_application_prefer_dark_theme || theme_name.contains ("dark");
+        if (dark == dark_style_applied) {
+            return;
+        }
+
+        if (dark) {
+            Gtk.StyleContext.add_provider_for_screen (
+                Gdk.Screen.get_default (), dark_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            );
+        } else {
+            Gtk.StyleContext.remove_provider_for_screen (Gdk.Screen.get_default (), dark_provider);
+        }
+
+        dark_style_applied = dark;
     }
 
     public unowned ClipboardManager get_clipboard_manager () {
