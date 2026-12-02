@@ -1,0 +1,95 @@
+Source: pantheon-files
+Section: x11
+Priority: optional
+Maintainer: elementary <builds@elementary.io>
+Build-Depends: debhelper (>= 10.5.1),
+               desktop-file-utils,
+               gettext,
+               gnome-common,
+               libcanberra-dev (>= 0.30),
+               libcloudproviders-dev (>= 0.3.0),
+               libdbus-glib-1-dev,
+               libgee-0.8-dev,
+               libgit2-glib-1.0-dev,
+               libglib2.0-dev (>= 2.29.0),
+               libgranite-dev (>= 0.3.0~),
+               libgtk-3-dev (>= 3.14),
+               libhandy-1-dev (>= 1.2.0),
+               libpango1.0-dev (>= 1.1.2),
+               libpolkit-gobject-1-dev,
+               libpoppler-glib-dev,
+               libportal-dev,
+               libportal-gtk3-dev,
+               librsvg2-common,
+               libsqlite3-dev,
+               libunity-dev (>= 4.0.0),
+               libzeitgeist-2.0-dev,
+               meson,
+               systemd-dev,
+               valac (>= 0.28)
+Homepage: https://github.com/elementary/files
+Standards-Version: 4.1.1
+
+Package: pantheon-files
+Architecture: any
+Depends: gvfs,
+         libpantheon-files-core0 (= ${binary:Version}),
+         tumbler,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Recommends: contractor, exfat-fuse, gvfs-backends, tumbler-plugins-extra
+Description: File manager for the Pantheon desktop
+ Pantheon Files is a modern file manager originally
+ designed for the Pantheon desktop environment.
+ .
+ It features:
+  - Column view to effortlessly traverse complex folder hierarchies,
+    in addition to Icon and Tree views
+  - Contextual actions on files and folders provided by Contractor
+  - Transparent support for remote servers and network shares
+  - Compliance with elementary HIG, e.g. lets you restore closed tabs
+  - Session persistence - take up where you left!
+
+Package: libpantheon-files-core0
+Architecture: any
+Section: libs
+Conflicts: libpantheon-files-widgets0 (<<6.1.1)
+Replaces: libpantheon-files-widgets0 (<<6.1.1)
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Suggests: pantheon-files
+Description: File manager for the Pantheon desktop (shared library)
+ Pantheon Files is a modern file manager originally
+ designed for the Pantheon desktop environment.
+ .
+ It features:
+  - Column view to effortlessly traverse complex folder hierarchies,
+    in addition to Icon and Tree views
+  - Contextual actions on files and folders provided by Contractor
+  - Transparent support for remote servers and network shares
+  - Compliance with elementary HIG, e.g. lets you restore closed tabs
+  - Session persistence - take up where you left!
+ .
+ .
+ This package contains the shared library used by plugins or
+ for embedding parts of Pantheon Files into other applications.
+
+Package: libpantheon-files-core-dev
+Architecture: any
+Section: libdevel
+Conflicts: libpantheon-files-widgets-dev (<<6.1.1)
+Replaces: libpantheon-files-widgets-dev (<<6.1.1)
+Depends: libpantheon-files-core0 (= ${binary:Version}), ${misc:Depends}
+Description: File manager for the Pantheon desktop (shared library development files)
+ Pantheon Files is a modern file manager originally
+ designed for the Pantheon desktop environment.
+ .
+ It features:
+  - Column view to effortlessly traverse complex folder hierarchies,
+    in addition to Icon and Tree views
+  - Contextual actions on files and folders provided by Contractor
+  - Transparent support for remote servers and network shares
+  - Compliance with elementary HIG, e.g. lets you restore closed tabs
+  - Session persistence - take up where you left!
+ .
+ This package contains the development files for writing plugins or
+ for embedding parts of Pantheon Files into other applications.

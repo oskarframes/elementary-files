@@ -1,0 +1,3 @@
+usr/include/pantheon-files-core
+usr/lib/*/*core.so
+usr/lib/*/pkgconfig/*core.pc

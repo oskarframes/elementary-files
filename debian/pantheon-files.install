@@ -1,0 +1,5 @@
+usr/bin
+usr/lib/*/io.elementary.files
+usr/lib/*/io.elementary.files.xdg-desktop-portal
+usr/lib/systemd/user/io.elementary.files.xdg-desktop-portal.service
+usr/share

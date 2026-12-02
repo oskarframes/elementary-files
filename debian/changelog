@@ -1,0 +1,1064 @@
+pantheon-files (7.3.3) noble; urgency=medium
+
+  * no changes since last release.
+
+ -- elementary <builds@elementary.io>  Thu, 08 Oct 2026 23:41:09 +0000
+
+pantheon-files (7.3.2) noble; urgency=medium
+
+  * Release 7.3.2
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 03 Aug 2026 12:13:11 -0700
+
+pantheon-files (7.3.1) noble; urgency=medium
+
+  * Release 7.3.1
+
+ -- Danielle Foré <danielle@elementary.io>  Fri, 22 May 2026 12:44:35 -0700
+
+pantheon-files (7.3.0) noble; urgency=medium
+
+  * Release 7.3.0
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 27 Apr 2026 11:32:52 -0700
+
+pantheon-files (7.2.0) noble; urgency=medium
+
+  * Release 7.2.0
+
+ -- Danielle Foré <danielle@elementary.io>  Tue, 09 Dec 2025 09:16:09 -0800
+
+pantheon-files (7.1.6) noble; urgency=medium
+
+  * Release 7.1.6
+
+ -- Danielle Foré <danielle@elementary.io>  Thu, 30 Oct 2025 09:37:21 -0700
+
+pantheon-files (7.1.5) noble; urgency=medium
+
+  * Release 7.1.5
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 08 Sep 2025 09:41:00 -0700
+
+pantheon-files (7.1.4) noble; urgency=medium
+
+  * Release 7.1.4
+
+ -- Danielle Foré <danielle@elementary.io>  Fri, 20 Jun 2025 11:12:33 -0700
+
+pantheon-files (7.1.3) noble; urgency=medium
+
+  * Release 7.1.3
+
+ -- Danielle Foré <danielle@elementary.io>  Tue, 17 Jun 2025 09:29:24 -0700
+
+pantheon-files (7.1.2) noble; urgency=medium
+
+  * Release 7.1.2
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 09 Jun 2025 11:34:14 -0700
+
+pantheon-files (7.1.1) noble; urgency=medium
+
+  * Release 7.1.1 (#2548)
+
+ -- elementary, Inc. <builds@elementary.io>  Thu, 13 Mar 2025 19:13:28 +0000
+
+pantheon-files (7.1.0) noble; urgency=medium
+
+  * Release 7.1.0 (#2511)
+
+ -- elementary, Inc. <builds@elementary.io>  Tue, 22 Oct 2024 09:12:38 +0000
+
+pantheon-files (7.0.0) noble; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Fri, 02 Aug 2024 11:53:28 -0700
+
+pantheon-files (6.5.3) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Wed, 13 Dec 2023 11:12:57 -0800
+
+pantheon-files (6.5.2) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Tue, 26 Sep 2023 08:39:15 -0700
+
+pantheon-files (6.5.1) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 25 Sep 2023 11:10:21 -0700
+
+pantheon-files (6.5.0) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Tue, 22 Aug 2023 16:42:39 -0700
+
+pantheon-files (6.4.1) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Mon, 10 Jul 2023 11:42:10 -0700
+
+pantheon-files (6.4.0) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Thu, 29 Jun 2023 11:04:52 -0700
+
+pantheon-files (6.3.1) jammy; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Fore <danielle@elementary.io>  Wed, 05 Apr 2023 11:08:48 -0700
+
+pantheon-files (6.3.0) focal; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Tue, 28 Feb 2023 08:46:11 -0800
+
+pantheon-files (6.2.2) focal; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Fri, 03 Feb 2023 10:32:51 -0800
+
+pantheon-files (6.2.1) focal; urgency=medium
+
+  * Release 6.2.1 (#2101)
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in (#2100)
+  * FileOperations: Fix crash creating new empty file (#2099)
+
+ -- elementary, Inc. <builds@elementary.io>  Tue, 15 Nov 2022 15:58:44 +0000
+
+pantheon-files (6.2.0) focal; urgency=medium
+
+  * New upstream release
+
+ -- Danielle Foré <danielle@elementary.io>  Fri, 04 Nov 2022 11:25:03 -0700
+
+pantheon-files (6.1.4) bionic; urgency=medium
+
+  * Release 6.1.4 (#2060)
+  * Fix getting scroll direction and deltas without accessing event
+    struct (#2058)
+  * IconRenderer: thumbnail backgrounds are always iconsize (#2056)
+
+ -- elementary, Inc. <builds@elementary.io>  Sat, 02 Jul 2022 19:25:28 +0000
+
+pantheon-files (6.1.3) bionic; urgency=medium
+
+  * Release 6.1.3 (#2043)
+  * Update translation files
+  * Update translation template
+  * Update appdata for next release (#2042)
+  * Paste into background folder by default (#1829)
+  * Add dialog to ask for overwrite (#1989)
+  * Stop breadcrumbs cancelling directory objects (#2001)
+  * Sidebar.BookmarkRow: Explicitly highlight drop target (#1914)
+  * Fix reloading subdiredctories (#1988)
+  * Ensure view destroyed with associated slot (#2002)
+  * Remove faulty check blocking pre-selection (#2030)
+  * Add next release appdata (#2039)
+  * Ignore rename with same name (#2038)
+  * Remove unused function
+  * Ignore action view mode if no current tab
+  * Check for null slot before mode change
+  * Move key translation to a utility (#2028)
+  * Access button child directly to set align (#2031)
+  * No access event struct (#2027)
+  * Directory.vala: Handle all FileMonitorEvents (#2026)
+  * Remove references to Granite (#2025)
+  * Disable view actions when renaming (#1962)
+  * Ensure cursor follows selection with mouse (#1951)
+  * Action match pointer (#1910)
+  * Drop unnecessary Config.TERMINAL_NAME check (#2019)
+  * Make trash bookmark permanent (no remove option) (#2014)
+  * Correctly add network plugin item (#2007)
+  * Remove references to Granite.Services.Logger (deprecated) (#1998)
+
+ -- elementary, Inc. <builds@elementary.io>  Fri, 17 Jun 2022 14:08:25 +0000
+
+pantheon-files (6.1.2) bionic; urgency=medium
+
+  * Release 6.1.2 (#1995)
+  * Update translation files
+  * Update translation template
+  * Add suggested-action class to accept button (#1993)
+  * Move StorageBar.vala from Granite to Files (#1985)
+  * SingleLineEditableLabel: Block propagation of button press (#1979)
+  * Show New Tab and New Window accelerators (#1980)
+  * ViewSwitcher.vala: Rewrite without Granite.ModeButton (#1982)
+  * Reference bookmark when iterating list to avoid destruction (#1976)
+  * Fix Public symbolic icon missing in breadcrumb (#1972)
+  * Meson: remove positional arguments from i18n.merge_file (#1973)
+  * Fix double-spaced text (#1967)
+  * AppData: Use "grid" instead of "icon" for consistency with UI
+    (#1963)
+  * AppData: Fix a typo (#1952)
+
+ -- elementary, Inc. <builds@elementary.io>  Tue, 25 Jan 2022 17:31:31 +0000
+
+pantheon-files (6.1.1) bionic; urgency=medium
+
+  * Release 6.1.1 (#1933)
+  * Update translation files
+  * Update translation template
+  * Update POTFILES
+  * Only volume bookmarks where possible (#1752)
+  * Always show Permissions in PropertiesWindow with as much information
+    as is available (#1881)
+  * Add selection actions to context menu (#1904)
+  * Merge libwidgets and libcore. (#1928)
+  * GitPlugin: use git emblem icon names (#1934)
+  * Fix filechooser startup and browse (#1931)
+  * Sync trash icon (#1927)
+  * Update AppData
+  * filechooser-portal: grab focus on show
+  * filechooser-portal: close on Esc
+  * filechooser-portal: do not set accept_button as default
+  * filechooser-portal: open one dialog per window
+  * POTFILES: Add FileChooserDialog.vala (#1916)
+
+ -- Cody Garver <cody@elementary.io>  Thu, 09 Dec 2021 19:20:06 +0000
+
+pantheon-files (6.1.0) bionic; urgency=medium
+
+  * Release 6.1.0 (#1897)
+  * Update translation files
+  * Update translation template
+  * Fix multiselect with rubberband (#1907)
+  * Added revealer to remember checkbutton in connect server dialog
+    (#1911)
+  * Update next release appdata after filechooser update (#1913)
+  * FileChooserDialog: use Gtk.CheckButton.with_label (#1912)
+  * filechooser-portal: Rewrite Dialog over Gtk.FileChooserWidget
+    (#1899)
+  * Inactivate browser button if dragged. (#1902)
+  * Use the elementary platforma and sdk for portal tester (#1900)
+  * Allow inserting bookmark after Recent (#1848)
+  * Allow blank password attempt when connecting with a user name
+    (#1832)
+  * Do not lose pathbar entry text if another window is focused (#1847)
+  * filechooser-portal: Check for flatpak-builder before providing a
+    build target (#1895)
+  * Fix empty trash context menu item when already empty (#1742)
+  * Focus more results (#1882)
+  * Add next release appdata for Send Mail portal; bump to v6.1 (#1883)
+  * Re-Adding "Send by Email" (#1822)
+
+ -- Cody Garver <cody@elementary.io>  Mon, 29 Nov 2021 20:58:02 +0000
+
+pantheon-files (6.0.4) bionic; urgency=medium
+
+  * Release 6.0.4 (#1876)
+  * Update translation files
+  * Update translation template
+  * Avoid briefly visible empty overlay when changing folder in Column
+    View (#1875)
+  * Application: Remove startup message about issue reports (#1851)
+  * File: Fallback to generic icon if lookup fails (#1866)
+  * Do not try to thumbnail audio files without album art (#1843)
+  * Show translated bookmarks when user language changed (#1820)
+
+ -- Cody Garver <cody@elementary.io>  Fri, 29 Oct 2021 23:17:01 +0000
+
+pantheon-files (6.0.3) bionic; urgency=medium
+
+  * Release 6.0.3 (#1840)
+  * Fix middle-click handling in pathbar (#1838)
+  * Discontinue long press support (#1839)
+  * Update translation files
+  * Update translation template
+  * Fix secondary-click behaviour wrt selection/deselection (#1835)
+  * Update tab settings whenever tabs change (#1833)
+  * Allow dropping uris onto Storage and Network rows. (#1760)
+  * Fix regression: Ctrl-Click on bookmark to open in new tab. (#1831)
+  * Hide scrollbar while renaming (#1773)
+
+ -- Cody Garver <cody@elementary.io>  Mon, 27 Sep 2021 20:40:36 +0000
+
+pantheon-files (6.0.2) bionic; urgency=medium
+
+  * Release 6.0.2 (#1812)
+  * Update translation template
+  * Allow bookmarking one selected item with shortcut (#1788)
+  * Do not show breadcrumb context menu until all children appended
+    (#1766)
+  * Improve drop onto/between sidebar bookmarks (#1790)
+  * Update translation files
+  * FileUtils: Remove unnecessary trailing whitespace (#1809)
+  * Implement actually saving the renamed bookmark (#1783)
+  * Fix regression in showing color tags when hiding thumbnails (#1789)
+  * l10n: Correctly setup the locales (#1780)
+
+ -- Cody Garver <cody@elementary.io>  Thu, 26 Aug 2021 21:39:20 +0000
+
+pantheon-files (6.0.1) bionic; urgency=medium
+
+  * Release 6.0.1 (#1776)
+  * Update translation files
+  * Update translation template
+  * Create and destroy conflict dialog within new main loop (#1772)
+  * Portal: support parenting window on wayland (#1768)
+  * Appdata for next release (#1763)
+  * Update POTFILES after removing Animations.vala (#1765)
+  * Move Miller animation into Miller class (#1764)
+  * Fix reclicking a folder in ColumnView (#1716)
+  * Add visible shortcut label for hidden files toggle (#1756)
+  * meson: require granite >= 6.1.0 (#1757)
+
+ -- Cody Garver <cody@elementary.io>  Tue, 03 Aug 2021 15:47:03 +0000
+
+pantheon-files (6.0.0) bionic; urgency=medium
+
+  * Release 6.0.0 (#1755)
+  * Add space before hyphen in contents of file overlay (#1750)
+  * Avoid unexpected delay on first startup (#1645)
+  * Update translation files
+  * Update translation template
+  * Adjust "Empty Trash" item label according to number of mounts with
+    trash. (#1678)
+  * ProgressInfoWidget: Add missing tooltip to the cancel button
+  * Ensure directories always sorted first (#1735)
+  * Add accellabels to tab context menu (#1717)
+  * Fix removing file from model (#1732)
+  * FileUtils: Change namespace from PF to Files (#1726)
+  * Fix missing expander (#1710)
+  * Stretch "Connect Server..." button (#1724)
+  * Remove default sort order from model to stop unsorted state (#1688)
+  * AbstractDirectoryView: Add destructive action class to permadelete
+    menuitem (#1721)
+  * PopopMenuBuilder: Empty All Trash → Permanently Delete All Trash
+    (#1720)
+  * Open new tab for folder even if child of existing folder (#1715)
+  * Refactor change_view_mode () to avoid race with slot destruction
+    (#1700)
+  * Handle case where directory already finalized when Slot is finalized
+    (#1697)
+  * Reverse the sorting of dates so that ASCENDING (default) is most
+    recent first (#1689)
+  * FileChooserDialog: Fix mismatched button height (#1685)
+  * IconRenderer: remove unused follow_state (#1684)
+  * Reduce left gutter in column views (#1676)
+  * core: Remove unused header files (#1679)
+  * ListModel: simple port to Vala (#1670)
+  * marlin-file-operations: Fix typo (#1672)
+  * Render emblems inline in list views (#1653)
+  * Set associated file as unexpanded when Directory destructed (#1663)
+  * Rename Files.Directory.Async into Files.Directory (#1661)
+  * Directory.Async: Use vala syntax sugar for variable lock (#1654)
+  * Change the namespace of the project to Files (#1660)
+  * Reduce the use of the explicit namespace (#1659)
+  * Enums: Remove unused functions and create enum methods (#1658)
+  * Rename vala files with CamelCase (#1657)
+  * Fix folder activate in Column view (#1649)
+  * Update io.elementary.files.appdata.xml.in.in (#1648)
+  * Reduce minimum icon size to "smallest" in List View (#1392)
+  * Allow remembering of password for afp:// shares (#1315)
+  * Fix mtp mount (#1634)
+  * Deal with name without suffix properly when duplicating (#1532)
+  * Ignore hidden and backup files as templates (#1637)
+  * Trash: Handle missing original directory (#1639)
+  * Mixed mode (#1036)
+  * README.md: Update granite dependency (#1638)
+  * Do not bypass SidebarItemInterface.activated () (#1630)
+  * Sidebar: Use the `row-activated` signal in the listbox (#1628)
+  * Don't restore unmounted paths (#1448)
+  * filechooser-portal: Prefer dark (#1624)
+  * ProgressInfoWidget: Use tabular numbers in file transfer dialog
+    (#1612)
+  * Ellipsize long bookmark names, not hscroll (#1622)
+  * Fix regression in network expander visibility when normal user
+    (#1619)
+  * SidebarWindow: Rename “Devices” to “Storage” (#1616)
+  * Hide network widgets when admin (#1609)
+  * Fix eject ssh and some other eject/mount issues (#1596)
+  * ConnectServerDialog: Use Granite.ValidatedEntry (#1600)
+  * Fix target gettext domain of the policy file (#1604)
+  * ConnectServerDialog: Remove single-use methods (#1603)
+  * Move message and sudo test into `command_line ()` & return early.
+    (#1599)
+  * ConnectServerDialog: Revert action area changes (#1594)
+  * Consistent use of quotes and colon in error messages (#1589)
+  * Update POTFILES (#1588)
+  * Do not recreate device row when changing freespace (#1585)
+  * Open bookmark in new tab on middle-click (#1584)
+  * Sidebar listbox (#1453)
+  * DialogUtils: Ensure that we are not using Gtk into a different
+    thread (#1580)
+  * FileConflictDialog: Subclass Granite.MessageDialog (#1576)
+  * Replace Gtk.Dialog with Granite.Dialog (#1573)
+  * Use ngettext properly in OverlayBar (#1572)
+  * Update meson.build (#1565)
+  * Use TOOLTIP_SECONDARY_TEXT_MARKUP (#1561)
+  * build: use define_variable (#1548)
+  * POTFILES: Remove filechooser-module (#1546)
+  * filechooser-portal: Parent dialog on requester (#1544)
+  * Remove the GTK module but apply the changes in the filechooser
+    portal (#1512)
+  * ListModel: Use the native Vala syntax to deal with properties
+    (#1536)
+  * Stop hyphenation in TextRenderer (#1470)
+  * Use print_detailed_name for view-mode accelerator (#1479)
+  * fm-list-model: Add FMListModel creation method (#1529)
+  * marlin-file-operations: Move the Dialog utilities to DialogUtils
+    (#1528)
+  * filechooser-portal: Make use of native async capabilities and
+    process the dialog before destroy (#1527)
+  * fm-list-model: Use a modern GObject definition for FMListModel
+    (#1523)
+  * fm-list-model: Avoid hitting the wrong part of the memory with color
+    management (#1521)
+  * filechooser-portal: Make sure that we are getting the response
+    signal before destroy (#1519)
+  * Recognise afc protocol (#1184)
+  * AbstractDirectoryView: Set sort order before thawing tree after
+    loading (#1517)
+  * Respond to click between icon and filename in IconView (#1311)
+  * GOF.Directory.Async: Prevent recent:// loading when privacy on
+    (#1486)
+  * Pathbar visual glitch (#1514)
+  * Port get duplicate name () to Vala and move to FileUtils (#1443)
+  * Port get_link_name () and move to FileUtils (#1437)
+  * Meson: correct required version to >=0.50 (#1510)
+  * Implement xdg-desktop-portal for FileChooser (#1417)
+  * Update search view markup before each search. (#1472)
+  * Use async Granite.Services.Application.set_progress* methods
+    properly (#1492)
+  * AbstractPropertiesDialog: Remove button margin (#1507)
+  * Prefer dark (#1295)
+  * Re-order color tags (#1502)
+  * Act on last breadcrumb click if Miller View (#1499)
+  * Add Mint and Bubblegum to color tags (#1497)
+  * README: Removed BountySource (#1495)
+  * Use AppInfo.launch_default_for_uri_async () for help. (#1493)
+  * Fix or ignore long lines (#1494)
+  * Use DateTime not TimeVal (#1491)
+  * GOF.File: Make certain immutable members construct properties
+    (#1485)
+  * FileUtils.vala: Fix possible referencing null string (#1478)
+  * Add libgit2-glib-1.0-dev to README.md (#1477)
+  * Ensure destruction of progress info and release of application.
+    (#1468)
+  * StockDialog: prevent crashes when creating a StockDialog in another
+    thread. (#1467)
+  * Stop caching pathbar icons (#1466)
+  * FileOperations: finish the port to the GTask API (#1462)
+  * FileOperations: Reduce the use of GIOSchedulerJob for dialogs and
+    remove the io_job field (#1459)
+  * Release Action: Update to use odin branch (#1461)
+  * Replace LibUnity with Granite.Services.Application (#1423)
+  * Port misc string functions to Vala and move to FileUtils (#1444)
+  * Port get_max_name_length () to Vala and move to FileUtils.vala
+  * Port make_file_name_valid_for_fs to FileUtils (#1430)
+  * Port format_time function to Vala and move to FileUtils (#1429)
+  * Revert "core: Port some function to Vala (#1369)" (#1428)
+  * SearchResults: Avoid Gdk.Color
+  * PluginManager: Use ModuleFlags.LOCAL
+  * AppChooserDialog: avoid get_action_area ()
+  * Fix vala 0.48 warnings (unsafe casts) (#1427)
+  * Adjust namespace attributes in vapi while FM namespace is not
+    exclusive (#1425)
+  * ColorTags: Update for Greenfield (#1421)
+  * Use Hdy.Window (#1393)
+  * core: Port some function to Vala (#1369)
+
+ -- Cody Garver <cody@elementary.io>  Thu, 15 Jul 2021 22:46:54 +0000
+
+pantheon-files (4.5.0) bionic; urgency=medium
+
+  * Release 4.5.0 (#1420)
+  * Fix building with GCC 10 (#1360)
+  * Update translation files
+  * Update translation template
+  * Exclude fuse filesystems from git plugin scanning to prevent
+    apparent hanging (#1284)
+  * Update translation files
+  * Update translation template
+  * Sidebar: Show basename for bind mounts as well as mount name to
+    avoid duplicate device entries (#1403)
+  * Update translation files
+  * Update translation template
+  * Favorites → Bookmarks (#1416)
+  * Sidebar: Don't listen for theme changes (#1413)
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in
+  * Update translation files
+  * Update translation template
+  * Sidebar: format device tooltips (#1411)
+  * Update translation files
+  * Update translation template
+  * PopupMenuBuilder: Bookmark → Add to Favorites
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in
+  * Rename 'Personal' to 'Favorites' in Sidebar (#1407)
+  * Update translation files
+  * Update translation template
+  * Sidebar: Update network tooltip (#1409)
+  * Update translation files
+  * Update translation template
+  * Sidebar: Update devices tooltip (#1408)
+  * Update translation files
+  * Update translation template
+  * Fix crash when certain keys pressed 'simultaneously' (#1378)
+  * Update translation files
+  * Update translation template
+  * Show folder item count in List View (#1388)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Make Properties header-title selectable when not writable (#1398)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix regression in sanitation of paths containing "~", "." and ".."
+    (#1324)
+  * Update translation files
+  * Update translation template
+  * Stop FileChooser crashing when used as FileChooserNative (e.g. with
+    flatpak) (#1391)
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Show network and local thumbnails by default. (#1265)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Sidebar: Add Bookmark option to context menu of network mounts
+    (#1298)
+
+ -- Cody Garver <cody@elementary.io>  Tue, 11 Aug 2020 17:29:03 +0000
+
+pantheon-files (4.4.4) bionic; urgency=medium
+
+  * Release 4.4.4 (#1383)
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix hash in name (#1332)
+  * Initialize properties inline with `new` statement (#1382)
+  * BasicBreadcrumbsEntry: Adjust placeholder margin (#1379)
+  * BasicBreadcrumbsEntry: Replace deprecated Granite.set_theming
+    (#1376)
+  * AbstractDirectoryView: Fix compiler warning about nullable cast
+    (#1377)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * View should resize when Paned resized (not Sidebar or Window)
+    (#1293)
+  * Add colored disk usage bars to display warning and error condition
+    wh… (#1367)
+  * file-operations: Remove the unused GdkPoint parameter in structures
+    and functions (#1370)
+  * Lose unnecessary null checks (#1362)
+  * Do not use return_if_fail () in async funcs (#1342)
+  * Do not rely on placeholder being empty when breadcrumbs show.
+    (#1356)
+  * HeaderBar: misc cleanup (#1353)
+  * ProgressUiHandler: Simpler construction (#1352)
+  * Sidebar: GObject-style construction (#1351)
+  * Sidebar: Remove unnecessary casts (#1350)
+  * Sidebar: Remove unused style_set (#1349)
+  * IconView: Fix compiler warnings about casts (#1346)
+  * ProgressUIHandler: resolve warnings with casts (#1345)
+  * ProgressInfoWidget: rewrite (#1343)
+  * AbstractPropertiesDialog: unsafely cast header_title as entry
+    (#1344)
+  * Update translation files
+  * Update translation template
+
+ -- Cody Garver <cody@elementary.io>  Wed, 01 Jul 2020 16:44:09 +0000
+
+pantheon-files (4.4.3) bionic; urgency=medium
+
+  * Release 4.4.3 (#1338)
+  * Update translation files
+  * Update translation template
+  * Implement copy/paste of images (#1290)
+  * Update translation files
+  * Update translation template
+  * Tab through search results (#1296)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Restore tiled window correctly (#1266)
+  * Add unit test step to github main action (#1238)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Allow keyboard paste into selected folder (#1259)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Show color-tag regardless of thumbnail setting (#1309)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Show warning dialog on attempt to open file in trash (#1131)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix home folder placeholder click (#1329)
+  * Disconnect progress info signal before removing from managed info
+    list. (#1260)
+  * Make Unity and Zeitgeist feature options (#1313)
+  * BreadcrumbsEntry: Improve placeholder positioning and fallback color
+    (#1317)
+  * filechooser-module: Verify that the AppInfo isn't null before usage
+    (#1304)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Show overlaybar in all view modes. (#1288)
+  * Remove unused ui hook from plugin interface (#1287)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Update io.elementary.files.appdata.xml.in.in
+  * Check whether more than one selected file before creating info panel
+    (#1280)
+
+ -- Cody Garver <cody@elementary.io>  Mon, 01 Jun 2020 23:37:20 +0000
+
+pantheon-files (4.4.2) bionic; urgency=medium
+
+  * release 4.4.2 (#1277)
+  * libcore: Put the FileOperations cheader on every C function instead
+    of the namespace (#1274)
+  * Do not use selection_data.get_data () (#1272)
+  * Avoid list length (#1269)
+  * Fix long lines (#1268)
+  * Fix some compile warnings (#1267)
+  * Update translation files
+  * Update translation template
+  * FileOperations: ported mount and empty_trash functions to Vala
+    (#1190)
+  * Replace ProgressInfo members with properties (#1263)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Sidebar: Do not assume that every Icon is a ThemedIcon (#1262)
+  * Update translation files
+  * Update translation template
+  * Do not show file:// prefix in navigate button menus (#1257)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Do not update pathbar after loading (#1247)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix view frozen after renaming with blank (#1253)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix device icon sometimes missing (#1250)
+  * Update translation files
+  * Update translation template
+
+ -- Cody Garver <cody@elementary.io>  Fri, 03 Apr 2020 18:32:11 +0000
+
+pantheon-files (4.4.1) bionic; urgency=medium
+
+  * Release 4.4.1 (#1248)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Remove `file://` from path shown in pathbar; update comments (#1149)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Unfreeze view properly after rename. (#1200)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Disconnect slot signals before closing view container. (#1246)
+  * Update translation files
+  * Update translation template
+  * Update next release appdata for commit 7c0ef7d (#1245)
+  * Fix issue #1227 - back/forward menu now travels multiple entries in
+    history (#1242)
+  * Update translation files
+  * Update translation template
+  * AbstractDirectoryView: Fix new folder accel (#1237)
+  * Update translation files
+  * Update translation template
+
+ -- Cody Garver <cody@elementary.io>  Tue, 03 Mar 2020 09:40:37 +0000
+
+pantheon-files (4.4.0) bionic; urgency=medium
+
+  * Release version 4.4.0 (#1234)
+  * Close Miller slot properly (#1232)
+  * Update translation files
+  * Update translation template
+  * Prepare for next release (#1228)
+  * Add build and test job; remove .travis.yml (#1231)
+  * Simplify horizontal scrolling of Column View (#1217)
+  * Update translation files
+  * Update translation template
+  * Add destructive button to file operation dialogs (#1150)
+  * Update translation files
+  * Update translation template
+  * Update POTFILES
+  * Convert UndoManager to Vala (#1132)
+  * Make sure initial filechooser location is a proper URI (#1136)
+  * Update translation files
+  * Update translation template
+  * Show dialog when unmounting/ejecting device/volume/mount in use
+    (#1137)
+  * Do not try and discover git repo if path null (#1147)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * Fix location_bar path_change request handling in filechooser-module.
+    (#1181)
+  * Bump meson to >=0.46 to fix warning (#1182)
+  * AbstractDirectoryView: Remove is_in_recent () (#1175)
+  * Update translation files
+  * Update translation files
+  * Update translation template
+  * AbstractDirectoryView: Add AccelLabels to menus (#1171)
+  * Update translation files
+  * Update translation template
+  * Update copy in delete directly dialog (#1151)
+  * AbstractDirectoryView: Fix large icons in Open with (#1177)
+  * AbstractDirectoryView: Don't account for remote Recent folder
+    (#1170)
+  * AbstractDirectoryView: Avoid extra sep with multiselect (#1174)
+  * Update translation files
+  * Update translation template
+  * POTFILES: Remove directory_view_popup.ui (#1173)
+  * File copy remaining time fix (#1152)
+  * Do not scan non-local folders for git repos (#1157)
+  * AbstractDirectoryView: Create context menus natively (#1160)
+  * Fix pkg.generate () syntax; clarify description (#1168)
+  * Update translation files
+  * Update translation template
+  * TopMenu → HeaderBar (#1159)
+  * Ensure target_uri not null in `get_number_of_uri_parts` (#1148)
+
+ -- Cody Garver <cody@elementary.io>  Tue, 11 Feb 2020 16:25:05 +0000
+
+pantheon-files (4.3.0) bionic; urgency=medium
+
+  * Release 4.3.0 (#1143)
+  * Do not create duplicate Trash tab from dock (#1032)
+  * Simplify, clarify DnD; Fix XdndDirectSave0 (#1133)
+  * Update translation files
+  * Update translation template
+  * Update appdata for future release (#1113)
+  * FileOperations: make the last function async so that the public API
+    can be async (#1120)
+  * Make create operation use GTask API to use native Vala async support
+    (#1112)
+  * Check file exists before checking for parent when getting Async
+    object (#1116)
+  * MarlinUndoManager: Remove useless parameter to callback function
+    (#1100)
+  * More efficient determination of file status (#1109)
+  * Update translation template
+  * Add Lint to CI (#1052)
+  * Lint remaining files (#1097)
+  * Add Release Action
+  * Update translation template
+  * Gettext: Use elementaryBot key and master branch (#1099)
+  * Add Gettext template GitHub action (#1098)
+  * UndoManager: Make undo() and redo() asynchronous (#1083)
+  * Travis: downgrade node.js to 10
+  * Use ViewMode as action target (#1094)
+  * Delint libwidgets (#1093)
+  * Check for existing parent Async object for non-folder uris
+  * Delint src (#1092)
+  * Native Gtk behaviour for all clicks on empty space (#1073)
+  * No emblem on gitignored files (#1079)
+  * Git plugin (#1016)
+  * MarlinFileOperations: Unify trash_or_delete with delete (#1075)
+  * Use lookup_icon before choose_icon so hicolor theme searched.
+    (#1006)
+  * Breadcrumb animation tweaks (#1064)
+  * Lose unused is_drag_pending function (#1074)
+  * Check for null child widget in start_drag_scroll_timer (#1071)
+  * Check non-null ftype in GOF.File.update_type () (#1069)
+  * Fix breadcrumb animation (#1061)
+  * Delint pixbufutils (#1059)
+  * Delint BreadcrumbsElement.vala (#1057)
+  * Delint PropertiesWindow.vala (#1058)
+  * Delint Sidebar (#1056)
+  * Honor global history setting when restoring and saving tabs (#823)
+  * Tone down the DiskRenderer contrast when inactive (#1055)
+  * ClipboardManager: cast the callback function (#1054)
+  * Delint AbstractDirectoryView.vala (#1053)
+  * Update translation template
+  * MarlinFileOperations: Remove the need of a custom f() printf
+    function (#1051)
+  * MarlinFileOperations: try to not use `f` function when unnecessary
+    (#1044)
+  * Delete CODE_OF_CONDUCT.md
+  * Delete FUNDING.yml
+  * MarlinFileOperations: actually call should_confirm_trash
+  * Add libcloudproviders-dev to README.md (#1042)
+
+ -- Cody Garver <cody@elementary.io>  Tue, 07 Jan 2020 18:55:06 +0000
+
+pantheon-files (4.2.0) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Mon, 09 Sep 2019 20:17:50 -0500
+
+pantheon-files (4.1.9) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Fri, 26 Jul 2019 09:54:02 -0500
+
+pantheon-files (4.1.8) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Thu, 02 May 2019 15:45:24 -0500
+
+pantheon-files (4.1.7) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Mon, 08 Apr 2019 14:53:01 -0500
+
+pantheon-files (4.1.6) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Tue, 26 Mar 2019 04:58:49 -0500
+
+pantheon-files (4.1.5) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Wed, 13 Feb 2019 17:53:57 -0600
+
+pantheon-files (4.1.4) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <codygarver@gmail.com>  Thu, 31 Jan 2019 07:36:10 -0600
+
+pantheon-files (4.1.3) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Wed, 09 Jan 2019 09:15:23 -0600
+
+pantheon-files (4.1.2) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Wed, 02 Jan 2019 04:32:57 -0600
+
+pantheon-files (4.1.1) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Fri, 28 Dec 2018 14:34:15 -0600
+
+pantheon-files (4.1.0) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Thu, 27 Dec 2018 12:35:17 -0600
+
+pantheon-files (4.0) bionic; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Tue, 16 Oct 2018 04:04:14 -0500
+
+pantheon-files (0.3.6) UNRELEASED; urgency=medium
+
+  * Pre-release version bump.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 12 Feb 2018 06:03:36 -0600
+
+pantheon-files (0.3.5) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sat, 03 Jun 2017 00:22:41 -0500
+
+pantheon-files (0.3.4) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sat, 06 May 2017 20:14:33 -0500
+
+pantheon-files (0.3.3) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 10 Apr 2017 19:46:51 -0500
+
+pantheon-files (0.3.2) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sat, 25 Feb 2017 18:34:56 -0600
+
+pantheon-files (0.3.1.1) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Wed, 25 Jan 2017 04:54:49 -0600
+
+pantheon-files (0.3.1) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 16 Jan 2017 17:24:49 -0600
+
+pantheon-files (0.3.0.5) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Fri, 16 Dec 2016 04:11:18 -0600
+
+pantheon-files (0.3.0.4) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sat, 19 Nov 2016 11:10:36 -0600
+
+pantheon-files (0.3.0.3.1) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 10 Oct 2016 12:59:50 -0500
+
+pantheon-files (0.3.0.3) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 10 Oct 2016 09:43:33 -0500
+
+pantheon-files (0.3.0.2) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Thu, 01 Sep 2016 11:35:11 -0500
+
+pantheon-files (0.3.0.1) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Fri, 19 Aug 2016 14:14:57 -0500
+
+pantheon-files (0.3) xenial; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Mon, 15 Aug 2016 13:00:28 -0500
+
+pantheon-files (0.2.4) trusty; urgency=medium
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sun, 15 Nov 2015 11:12:17 -0600
+
+pantheon-files (0.2.3) trusty; urgency=low
+
+  * Release 0.2.3
+
+ -- Cody Garver <cody@elementary.io>  Mon, 31 Aug 2015 11:33:53 -0500
+
+pantheon-files (0.2.2.1) trusty; urgency=low
+
+  * New upstram release.
+
+ -- Cody Garver <cody@elementary.io>  Wed, 22 Jul 2015 07:57:58 -0500
+
+pantheon-files (0.2.2) trusty; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementary.io>  Sat, 11 Jul 2015 11:24:12 -0500
+
+pantheon-files (0.2.1) trusty; urgency=low
+
+  * New upstream release
+
+ -- Cody Garver <cody@elementary.io>  Wed, 17 Jun 2015 21:51:32 -0500
+
+pantheon-files (0.2.0.1) trusty; urgency=low
+
+  * New upstream release
+
+ -- Cody Garver <cody@elementaryos.org>  Sat, 16 May 2015 06:41:58 -0500
+
+pantheon-files (0.2.0) trusty; urgency=low
+
+  * New upstream release
+
+ -- Cody Garver <cody@elementaryos.org>  Sat, 11 Apr 2015 01:15:57 -0500
+
+pantheon-files (0.1.5.1) precise; urgency=low
+
+  * Select new folders after creation (LP: 1178869)
+  * Removed duplicate tab_duplicate signal handler (LP: #1239778)
+  * Fixed performance issue with updating the dconf-geometry (LP: #1243657)
+
+ -- Cody Garver <cody@elementaryos.org>  Mon, 11 Nov 2013 04:08:19 -0600
+
+pantheon-files (0.1.5) precise; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementaryos.org>  Tue, 08 Oct 2013 10:45:25 -0500
+
+pantheon-files (0.1.4) precise; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementaryos.org>  Tue, 09 Sep 2013 10:44:23 -0500
+
+pantheon-files (0.1.3) precise; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementaryos.org>  Sun, 11 Aug 2013 21:49:25 -0500
+
+pantheon-files (0.1.2) precise; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementaryos.org>  Sat, 10 Aug 2013 23:38:07 -0500
+
+pantheon-files (0.1.1) precise; urgency=low
+
+  * New upstream release.
+
+ -- Cody Garver <cody@elementaryos.org>  Sun, 09 Jun 2013 18:37:13 -0500
+
+pantheon-files (0.1) oneiric; urgency=low
+
+  * Initial packaging
+
+ -- Cody Garver <cody@elementaryos.org>  Sun, 6 May 2012 10:30:01 -0600
