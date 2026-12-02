@@ -15,5 +15,6 @@
     <file alias="scalable/status/permission-write-prevent-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/permission-write-prevent.svg</file>
     <file alias="scalable/actions/view-column-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/view-column.svg</file>
     <file alias="scalable/status/permission-write-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/permission-write.svg</file>
+    <file alias="scalable/status/radio-mixed-symbolic.svg" compressed="true" preprocess="xml-stripblanks">icons/radio-mixed-symbolic.svg</file>
   </gresource>
 </gresources>
