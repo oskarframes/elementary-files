@@ -1,3 +1,9 @@
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local8) noble; urgency=medium
+
+  * Merge upstream main (translations, leak fixes, sort-by-size order)
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 15:02:19 +0100
+
 pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local7) noble; urgency=medium
 
   * Quick Look works with GNOME Sushi 46 (bus name, window handle, arrow
