@@ -1358,7 +1358,8 @@ public class Files.View.Window : Hdy.ApplicationWindow {
 
     private void update_labels (string uri) {
         if (current_container != null) { /* Can happen during restore */
-            title = current_container.tab_name; /* Not actually visible on elementaryos */
+            /* oskarframes build marker: visible in GNOME overview / Alt+Tab */
+            title = current_container.tab_name + " · oskarframes";
             sidebar.sync_uri (uri);
         }
     }
