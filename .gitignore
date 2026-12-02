@@ -1,3 +1,16 @@
 build
 *~
 .buildconfig
+
+# Debian package build output (dpkg-buildpackage)
+obj-*/
+debian/.debhelper/
+debian/tmp/
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/*.debhelper.log
+debian/debhelper-build-stamp
+debian/pantheon-files/
+debian/libpantheon-files-core0/
+debian/libpantheon-files-core-dev/

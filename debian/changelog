@@ -1,3 +1,27 @@
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local5) noble; urgency=medium
+
+  * Show the app as "File Explorer"; neutral local version suffix
+    (+localN).
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 14:05:38 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+oskarframes4) noble; urgency=medium
+
+  * Nautilus look: flat sidebar, split header, view dropdown, rounded
+    selections and previews.
+  * Finder-style column view: keyboard navigation, auto-open, column
+    resizing, preview pane.
+  * Fix crashes when closing columns quickly and previewing PDFs from
+    Recent.
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 14:02:37 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+oskarframes3) noble; urgency=medium
+
+  * Faster column view
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 11:05:28 +0100
+
 pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+oskarframes2) noble; urgency=medium
 
   * Show oskarframes in launcher name and window title.
