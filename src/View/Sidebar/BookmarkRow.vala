@@ -85,6 +85,7 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
     private SimpleAction empty_all_trash_action;
     private string? drop_text = null;
     private bool drop_occurred = false;
+    private uint spring_timer_id = 0;
 
     public BookmarkRow (string _custom_name,
                         string uri,
@@ -553,6 +554,13 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
                         highlight (false);
                     }
 
+                    // Spring-loaded: hovering over the row (not the bookmark drop zone) opens the place
+                    if (!reveal && drop_file_list != null) {
+                        start_spring_timer ();
+                    } else {
+                        cancel_spring_timer ();
+                    }
+
                     break;
                 default:
                     break;
@@ -600,7 +608,27 @@ public class Sidebar.BookmarkRow : Gtk.ListBoxRow, SidebarItemInterface {
         }
     }
 
+    private void start_spring_timer () {
+        if (spring_timer_id != 0 || this is DriveRow) { // A drive without media only shows a warning
+            return;
+        }
+
+        spring_timer_id = Timeout.add (Files.AbstractDirectoryView.SPRING_LOAD_DELAY_MSEC, () => {
+            spring_timer_id = 0;
+            activated ();
+            return Source.REMOVE;
+        });
+    }
+
+    private void cancel_spring_timer () {
+        if (spring_timer_id != 0) {
+            Source.remove (spring_timer_id);
+            spring_timer_id = 0;
+        }
+    }
+
     private void reset_drag_drop () {
+        cancel_spring_timer ();
         drop_file_list = null;
         drop_text = null;
         drop_occurred = false;

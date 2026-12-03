@@ -129,6 +129,9 @@ namespace Files {
         protected double drag_x = 0;
         protected double drag_y = 0;
         protected GLib.List<Files.File> source_drag_file_list = null;
+        /* True from the start to the end of a drag out of this view. GTK asks the source for the
+         * dragged files again on dropping, so a column must not be destroyed during its drag */
+        public bool is_drag_source { get; private set; default = false; }
         protected Gdk.Atom current_target_type = Gdk.Atom.NONE;
 
         /* Used only when acting as drag destination */
@@ -993,6 +996,10 @@ namespace Files {
         }
 
         private void handle_free_space_change () requires (window != null) {
+            if (closed) {
+                return;
+            }
+
             /* Wait at least 250 mS after last space change before signalling to avoid unnecessary updates*/
             if (add_remove_file_timeout_id == 0) {
                 signal_free_space_change = false;
@@ -1687,6 +1694,7 @@ namespace Files {
         /* Signal emitted on source when drag begins */
         private void on_drag_begin () {
             should_activate = false;
+            is_drag_source = true;
         }
 
         /* Signal emitted on source when destination requests data, either to inspect
@@ -1699,7 +1707,6 @@ namespace Files {
             if (source_drag_file_list == null) {
                 source_drag_file_list = get_selected_files_for_transfer ();
             }
-
             if (source_drag_file_list == null) {
                 return;
             }
@@ -1735,6 +1742,7 @@ namespace Files {
         /* Signal emitted on source after completion of DnD. */
         private void on_drag_end () {
             source_drag_file_list = null;
+            is_drag_source = false;
         }
 
 /** DRAG AND DROP DESTINATION */
@@ -1985,13 +1993,13 @@ namespace Files {
                     highlight_drop_file (drop_target_file, current_actions, get_path_at_pos (x, y));
 
                     if (drop_target_file.is_folder () && is_valid_drop_folder (drop_target_file)) {
-                        /* open the target folder after a short delay */
+                        /* Spring-loaded folders: open the folder under the pointer after a short delay */
                         drag_enter_timer_id = GLib.Timeout.add_full (GLib.Priority.LOW,
-                                                                     1000,
+                                                                     SPRING_LOAD_DELAY_MSEC,
                                                                      () => {
 
-                            load_location (drop_target_file.get_target_location ());
                             drag_enter_timer_id = 0;
+                            spring_open_folder (drop_target_file);
                             return GLib.Source.REMOVE;
                         });
                     }
@@ -2001,16 +2009,39 @@ namespace Files {
             }
         }
 
-        private bool is_valid_drop_folder (Files.File file) {
-            /* Cannot drop onto a file onto its parent or onto itself */
-            if (file.uri != slot.uri &&
-                source_drag_file_list != null &&
-                source_drag_file_list.index (file) < 0) {
+        public const uint SPRING_LOAD_DELAY_MSEC = 1000;
 
-                return true;
-            } else {
+        private bool is_valid_drop_folder (Files.File file) {
+            /* Do not open the folder shown here or one of the dragged folders. The dragged files are
+             * known from the drag data, so this works wherever the drag started (another column,
+             * tab, window or application), not only for drags out of this view */
+            if (file.uri == slot.uri) {
                 return false;
             }
+
+            var location = file.get_target_location ();
+            foreach (unowned var dragged in destination_drop_file_list) {
+                if (dragged.equal (location)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void spring_open_folder (Files.File folder) {
+            if (slot.mode == ViewMode.MILLER_COLUMNS) {
+                /* Its contents are already in the next column: do not reopen it (that would close
+                 * the columns after it) */
+                unowned var selection = get_selected_files ();
+                if (selection != null && selection.next == null && selection.data.uri == folder.uri) {
+                    return;
+                }
+            }
+
+            /* Hovering anywhere in the opened folder must not count as hovering this folder again */
+            current_drop_target_uri = "";
+            load_location (folder.get_target_location ());
         }
 
         private void highlight_drop_file (Files.File drop_file, Gdk.DragAction action, Gtk.TreePath? path) {
@@ -2554,7 +2585,12 @@ namespace Files {
                 menu_model.append_item (file_menuitem);
 
                 unowned string? template_path = GLib.Environment.get_user_special_dir (GLib.UserDirectory.TEMPLATES);
-                if (template_path != null) {
+                /* Like Nautilus: no templates if the templates folder is the home folder (xdg-user-dirs
+                 * sets it to $HOME when ~/Templates is removed). Scanning the whole home folder every
+                 * time this menu is built froze the window for a long time. */
+                if (template_path != null &&
+                    !GLib.File.new_for_path (template_path).equal (GLib.File.new_for_path (GLib.Environment.get_home_dir ()))) {
+
                     var template_submenu = new Menu ();
                     load_templates_from_folder (GLib.File.new_for_path (template_path), template_submenu);
 
@@ -2580,12 +2616,15 @@ namespace Files {
                 GLib.FileEnumerator enumerator;
                 var flags = GLib.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
                 try {
-                    enumerator = template_folder.enumerate_children ("standard::*", flags, null);
+                    /* Only what is needed: "standard::*" also guesses content types, which reads the files */
+                    enumerator = template_folder.enumerate_children (
+                        "standard::name,standard::type,standard::is-backup,standard::is-hidden", flags, null
+                    );
                     GLib.File location;
                     GLib.FileInfo? info = enumerator.next_file (null);
 
                     while (info != null) {
-                        if (!info.get_attribute_boolean (GLib.FileAttribute.STANDARD_IS_BACKUP)) {
+                        if (!info.get_is_backup () && !info.get_is_hidden ()) {
                             location = template_folder.get_child (info.get_name ());
                             if (info.get_file_type () == GLib.FileType.DIRECTORY) {
                                 folder_list.prepend (location);
@@ -4008,7 +4047,14 @@ namespace Files {
         }
 
         protected virtual void cancel () {
-            grab_focus (); /* Cancel any renaming */
+            /* Cancel any renaming. A closing view must not take the focus (in Column View it would
+             * become the active column and the window would be left without focus once it is gone),
+             * nor an inactive column that changes folder (the focus stays in the clicked column) */
+            if (!closed && (slot.is_active || slot.mode != ViewMode.MILLER_COLUMNS)) {
+                grab_focus ();
+            } else if (renaming) {
+                name_renderer.end_editing (true);
+            }
             cancel_hover ();
             cancel_thumbnailing ();
             cancel_timeout (ref drag_scroll_timer_id);
@@ -4032,6 +4078,13 @@ namespace Files {
         public void close () {
             closed = true;
             is_frozen = true; /* stop signal handlers running during destruction */
+            /* A closed view can outlive its slot for a moment (e.g. the source column of a drag is
+             * kept until the drag ends): it must not react to changes in the folder any more, else
+             * it restarts timers that use the (then freed) slot */
+            if (slot.directory != null) {
+                disconnect_directory_handlers (slot.directory);
+            }
+
             cancel ();
             unselect_all ();
         }

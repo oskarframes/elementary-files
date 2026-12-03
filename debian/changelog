@@ -1,3 +1,48 @@
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local14) noble; urgency=medium
+
+  * Right-click menu on empty space no longer freezes the window when
+    the templates folder is the home folder (no templates then, like
+    Nautilus; hidden files skipped)
+
+ -- oskarframes <oskar.herrmann@fau.de>  Thu, 03 Dec 2026 10:15:13 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local13) noble; urgency=medium
+
+  * Column view: going back from a file to its folder no longer shifts
+    the columns; the preview starts directly at the last column (no
+    empty strip)
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 16:20:53 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local12) noble; urgency=medium
+
+  * Column view: switching between a folder's column and a file preview
+    happens in one step, without a layout jump
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 16:04:14 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local11) noble; urgency=medium
+
+  * Column view: keep the keyboard focus in the clicked column and when
+    columns close; clicking a shown folder again clears the selection in
+    its column
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 15:52:18 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local10) noble; urgency=medium
+
+  * Column view: going from folder to folder reuses the next column
+    instead of closing and rebuilding it
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 15:42:59 +0100
+
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local9) noble; urgency=medium
+
+  * Column view: clicking from file to file or folder to folder no
+    longer closes and reopens the preview or the next column
+
+ -- oskarframes <oskar.herrmann@fau.de>  Wed, 02 Dec 2026 15:36:06 +0100
+
 pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local8) noble; urgency=medium
 
   * Merge upstream main (translations, leak fixes, sort-by-size order)

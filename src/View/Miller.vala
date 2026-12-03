@@ -103,7 +103,30 @@ namespace Files.View {
                 // Ignore many notififications where page_size has not changed
                 if ((hadj.page_size - page_size).abs () > 12) {
                     this.page_size = hadj.page_size;
-                    schedule_scroll_to_slot (current_slot);
+                    if (!swap_scroll_pending || get_monotonic_time () > swap_scroll_deadline) {
+                        schedule_scroll_to_slot (current_slot);
+                    }
+                }
+            });
+
+            /* After a column and the preview were swapped, scroll in the same frame as the new
+             * layout is sized (no animation): the swap then looks like one step */
+            // Keep the preview next to the last column while the columns scroll
+            hadj.value_changed.connect (update_details_position);
+
+            hadj.changed.connect (() => {
+                if (swap_scroll_pending && last_slot != null) {
+                    if (get_monotonic_time () > swap_scroll_deadline) {
+                        swap_scroll_pending = false;
+                        return;
+                    }
+
+                    if (get_animating ()) {
+                        cancel_animation ();
+                    }
+
+                    // Keep following while the new column gets its final width (after loading)
+                    hadj.set_value (scroll_value_for_slot (last_slot));
                 }
             });
 
@@ -126,6 +149,19 @@ namespace Files.View {
          * Like Finder, a column opened by clicking a folder (or by auto-open) only shows the
          * folder's contents: the keyboard focus stays in the host column (@activate false). */
         public void add_location (GLib.File loc, View.Slot? host = null, bool activate = true) {
+            truncate_with_details = null;
+            var replaces_preview = details is Gtk.Widget;
+            clear_file_details (); // In the same step as the column is added (no jump)
+            /* Like Finder, going from folder to folder reuses the column after the host: only its
+             * contents change, so the layout does not collapse and rebuild for every folder */
+            var reusable = host != null ? slot_list.nth_data (host.slot_number + 1) : null;
+            if (reusable != null && reusable.directory != null && !reusable.is_frozen &&
+                !reusable.get_directory_view ().renaming) {
+
+                reuse_slot (reusable, loc, host, activate, replaces_preview);
+                return;
+            }
+
             var guest = new View.Slot (loc, ctab, ViewMode.MILLER_COLUMNS);
             guest.slot_number = (host != null) ? host.slot_number + 1 : 0;
             guest.colpane = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -136,6 +172,8 @@ namespace Files.View {
 
             guest.hpane.pack1 (guest.get_directory_view (), false, false);
             guest.hpane.pack2 (guest.colpane, true, true);
+            // Full (default) width from the first frame, not only after loading: no layout jump
+            guest.hpane.set_position (guest.width);
             guest.hpane.show_all ();
 
             connect_slot_signals (guest);
@@ -144,7 +182,6 @@ namespace Files.View {
                 truncate_list_after_slot (host);
                 host.select_gof_file (guest.file);
                 host.colpane.add (guest.hpane);
-                guest.initialize_directory ();
             } else {
                 this.colpane.add (guest.hpane);
             }
@@ -153,12 +190,22 @@ namespace Files.View {
             /* Notify view container of path change - will set tab to working and change pathbar.
              * After appending, so that the path bar and sidebar show the new (last) column */
             path_changed ();
-            update_total_width ();
+            /* Only now load the folder: a folder still cached reports "done loading" at once, and
+             * if that came before path_changed the tab would stay "loading" for ever (and ignore
+             * sidebar clicks, which wait for the tab to finish loading) */
+            if (host != null) {
+                guest.initialize_directory ();
+            }
+            update_total_width_now ();
             if (activate || host == null) {
                 // Must set the new slot to be  active here as the tab does not change (which normally sets its slot active)
                 guest.set_active_state (true, true);
             } else {
-                schedule_scroll_to_slot (guest, true); // Show the new column
+                if (replaces_preview) {
+                    request_swap_scroll (); // Swapped for the preview: in the same step, no animation
+                } else {
+                    schedule_scroll_to_slot (guest, true); // Show the new column
+                }
             }
         }
 
@@ -182,7 +229,7 @@ namespace Files.View {
             draw_file_details_timeout_id = Timeout.add (PREVIEW_DELAY_MSEC, () => {
                 draw_file_details_timeout_id = 0;
                 var new_details = new View.DetailsColumn (file, view);
-                if (new_details.is_ready || !(details is Gtk.Widget)) {
+                if (new_details.is_ready || (!(details is Gtk.Widget) && truncate_with_details == null)) {
                     show_details (new_details);
                     return Source.REMOVE;
                 }
@@ -231,7 +278,19 @@ namespace Files.View {
             }
         }
 
+        /* Set while a folder's column stays open until the selected file's preview is ready */
+        private unowned View.Slot? truncate_with_details = null;
+
         private void show_details (View.DetailsColumn new_details) {
+            if (truncate_with_details != null) {
+                var slot = truncate_with_details;
+                truncate_with_details = null;
+                if (slot_list.index (slot) >= 0) {
+                    truncate_list_after_slot (slot);
+                }
+            }
+
+            update_total_width_now (); // The preview is placed from the width after truncating
             var had_details = details is Gtk.Widget;
             if (had_details) {
                 details.destroy ();
@@ -243,7 +302,7 @@ namespace Files.View {
             if (!had_details) {
                 // Preview pane not part of slot list so no need to update width
                 // but need to scroll according to new available space
-                schedule_scroll_to_slot (last_slot, true);
+                request_swap_scroll ();
             }
         }
 
@@ -252,7 +311,7 @@ namespace Files.View {
             if (details is Gtk.Widget) {
                 details.destroy ();
                 details = null;
-                schedule_scroll_to_slot (last_slot, true);
+                request_swap_scroll ();
             }
         }
 
@@ -270,11 +329,93 @@ namespace Files.View {
                 return; // Not allocated yet; called again from size-allocate
             }
 
-            var columns_width = total_width - END_GAP;
+            /* Right edge of the last column on screen: if the columns are scrolled, the preview
+             * starts there too instead of leaving part of the end gap as an empty column */
+            var columns_width = total_width - END_GAP - (int) hadj.get_value ();
             var position = int.max (0, int.min (columns_width, available - MIN_DETAILS_WIDTH));
             if (main_paned.position != position) {
                 main_paned.position = position;
             }
+        }
+
+        private void reuse_slot (View.Slot slot, GLib.File loc, View.Slot host, bool activate, bool instant_scroll) {
+            close_slots_after (slot);
+            var file = Files.File.@get (loc);
+            if (file != null) {
+                host.select_gof_file (file);
+            }
+
+            slot.width_set_by_user = false; // The new folder gets its own (saved or default) width
+            if (!slot.location.equal (loc)) {
+                slot.user_path_change_request (loc, false); // Also updates the path bar
+            } else {
+                /* The folder shown already (e.g. its parent was clicked again): like Finder, clear
+                 * the selection in it, together with the columns and preview that came from it */
+                slot.set_all_selected (false);
+                clear_file_details ();
+                path_changed ();
+            }
+
+            update_total_width_now ();
+            if (activate) {
+                slot.set_active_state (true, true);
+            } else {
+                if (instant_scroll) {
+                    request_swap_scroll ();
+                } else {
+                    schedule_scroll_to_slot (slot, true);
+                }
+            }
+        }
+
+        /* Closes the columns after @slot without changing the active column */
+        private void close_slots_after (View.Slot slot) {
+            uint n = slot.slot_number;
+            slot_list.@foreach ((s) => {
+                if (s.slot_number > n) {
+                    disconnect_slot_signals (s);
+                    s.close ();
+                    keep_drag_source_alive (s);
+                }
+            });
+
+            slot.colpane.@foreach ((w) => {
+                w.destroy ();
+            });
+
+            slot_list.nth (n).next = null;
+            calculate_total_width ();
+        }
+
+        /* A drag started in a column that is now being closed (e.g. a spring-loaded folder or
+         * sidebar place opened during the drag) must still be able to supply the dragged files
+         * when they are dropped (GTK asks the source again on dropping). So its slot (whose
+         * destructor destroys the view) and its view are kept, out of the window, until the
+         * drag has ended. */
+        private GLib.List<View.Slot> drag_source_slots = null;
+
+        private void keep_drag_source_alive (View.Slot s) {
+            unowned var view = s.get_directory_view ();
+            if (view == null || !view.is_drag_source) {
+                return;
+            }
+
+            var parent = view.get_parent () as Gtk.Container;
+            if (parent != null) {
+                parent.remove (view); // Else destroyed together with its column
+            }
+
+            drag_source_slots.prepend (s);
+            ulong handler = 0;
+            handler = view.notify["is-drag-source"].connect (() => {
+                if (!view.is_drag_source) {
+                    view.disconnect (handler);
+                    Idle.add (() => { // Not while GTK is still emitting drag-end on it
+                        drag_source_slots.remove (s); // Slot destructor destroys the view
+                        return Source.REMOVE;
+                    });
+                }
+            });
         }
 
         private void truncate_list_after_slot (View.Slot slot) {
@@ -288,6 +429,7 @@ namespace Files.View {
                 if (s.slot_number > n) {
                     disconnect_slot_signals (s);
                     s.close ();
+                    keep_drag_source_alive (s);
                 }
             });
 
@@ -315,6 +457,18 @@ namespace Files.View {
         }
 
         private uint total_width_timeout_id = 0;
+        /* @now: apply in the same frame as the column change (else the content is too narrow for a
+         * frame and the columns jump) */
+        private void update_total_width_now () {
+            if (total_width_timeout_id > 0) {
+                Source.remove (total_width_timeout_id);
+                total_width_timeout_id = 0;
+            }
+
+            calculate_total_width ();
+            this.colpane.set_size_request (total_width, -1);
+        }
+
         private void update_total_width () {
             if (total_width_timeout_id > 0) {
                 return;
@@ -719,6 +873,7 @@ namespace Files.View {
 
                 var next_slot = slot_list.nth_data (source.slot_number + 1);
                 if (next_slot != null && next_slot.location.equal (folder_location)) {
+                    clear_file_details (); // Column already open (e.g. by the click)
                     return Source.REMOVE;
                 }
 
@@ -727,14 +882,52 @@ namespace Files.View {
             });
         }
 
+        /* A click first clears the selection and then selects the clicked item. Acting on that
+         * momentary empty selection would close the preview or the next column and reopen it, so an
+         * empty selection only takes effect if it lasts. */
+        private const uint EMPTY_SELECTION_DELAY_MSEC = 150;
+        private uint empty_selection_timeout_id = 0;
         private void on_slot_selection_changed (AbstractSlot source, GLib.List<Files.File> files) {
+            if (empty_selection_timeout_id > 0) {
+                Source.remove (empty_selection_timeout_id);
+                empty_selection_timeout_id = 0;
+            }
+
+            if (files == null && source == current_slot) {
+                empty_selection_timeout_id = Timeout.add (EMPTY_SELECTION_DELAY_MSEC, () => {
+                    empty_selection_timeout_id = 0;
+                    if (source == current_slot && slot_list.index ((View.Slot) source) >= 0 &&
+                        source.get_selected_files () == null) {
+
+                        apply_selection_change (source, null);
+                    }
+
+                    return Source.REMOVE;
+                });
+
+                selection_changed (files);
+                return;
+            }
+
+            apply_selection_change (source, files);
+            selection_changed (files); // Should we signal changes in non current slot?
+        }
+
+        private void apply_selection_change (AbstractSlot source, GLib.List<Files.File>? files) {
             if (source == current_slot && source is View.Slot) {
                 var slot = (View.Slot) source;
                 /* Like Finder: unless a single folder is selected (whose column opens shortly), the
                  * columns after this one belong to a previous selection and are closed */
                 var single_folder = files != null && files.next == null && files.data.is_folder ();
+                var single_file = files != null && files.next == null && !single_folder;
+                truncate_with_details = null;
                 if (!single_folder && slot_list.nth_data (slot.slot_number + 1) != null && !slot.is_frozen) {
-                    truncate_list_after_slot (slot);
+                    if (single_file && Files.Preferences.get_default ().show_file_preview) {
+                        /* Swap the folder's column for the file's preview in one step (no jump) */
+                        truncate_with_details = slot;
+                    } else {
+                        truncate_list_after_slot (slot);
+                    }
                 }
 
                 schedule_auto_open (slot, files);
@@ -745,12 +938,13 @@ namespace Files.View {
                     files.length () == 1 && !files.data.is_folder ()) {
                     // Keeps the current preview until the new one replaces it
                     draw_file_details (files.data, current_slot.get_directory_view ());
+                } else if (files.length () == 1 && details is Gtk.Widget) {
+                    /* A folder: its column replaces the preview in one step when it opens */
+                    cancel_pending_details ();
                 } else {
                     clear_file_details ();
                 }
             }
-
-            selection_changed (files); // Should we signal changes in non current slot?
         }
 
         private void on_slot_frozen_changed (Slot slot, bool frozen) {
@@ -768,6 +962,57 @@ namespace Files.View {
 
 
 /** Helper functions */
+
+        private bool swap_scroll_pending = false;
+        private int64 swap_scroll_deadline = 0;
+        private uint swap_scroll_timeout_id = 0;
+        /* Scrolls instantly to show the last column once the layout has changed */
+        private void request_swap_scroll () {
+            if (scroll_to_slot_timeout_id > 0) {
+                Source.remove (scroll_to_slot_timeout_id);
+                scroll_to_slot_timeout_id = 0;
+            }
+
+            swap_scroll_pending = true;
+            swap_scroll_deadline = get_monotonic_time () + 500 * 1000;
+            if (swap_scroll_timeout_id > 0) {
+                Source.remove (swap_scroll_timeout_id);
+            }
+
+            // If the layout did not change the adjustment, scroll anyway (still without animation)
+            swap_scroll_timeout_id = Timeout.add (100, () => {
+                swap_scroll_timeout_id = 0;
+                // Not while unrealized (tab in the background or just created): GTK criticals
+                if (swap_scroll_pending && last_slot != null && scrolled_window.get_realized ()) {
+                    hadj.set_value (scroll_value_for_slot (last_slot));
+                }
+
+                return Source.REMOVE;
+            });
+        }
+
+        /* The scroll position that shows the whole of @slot, moving as little as possible */
+        private double scroll_value_for_slot (View.Slot slot) {
+            double total_width_before = 0; /* left edge of the slot */
+            slot_list.@foreach ((abs) => {
+                if (abs.slot_number < slot.slot_number) {
+                    total_width_before += abs.width;
+                }
+            });
+
+            var hadj_value = hadj.get_value ();
+            var offset = total_width_before - hadj_value;
+            if (offset < 0) {
+                hadj_value += offset;
+            }
+
+            offset = total_width_before + (double) slot.width - hadj_value - hadj.page_size;
+            if (offset > 0) {
+                hadj_value += offset;
+            }
+
+            return hadj_value.clamp (hadj.lower, double.max (hadj.lower, hadj.upper - hadj.page_size));
+        }
 
         private void schedule_scroll_to_slot (View.Slot slot, bool animate = true) {
             if (scroll_to_slot_timeout_id > 0) {
@@ -896,6 +1141,10 @@ namespace Files.View {
             if (auto_open_timeout_id > 0) {
                 GLib.Source.remove (auto_open_timeout_id);
                 auto_open_timeout_id = 0;
+            }
+            if (empty_selection_timeout_id > 0) {
+                GLib.Source.remove (empty_selection_timeout_id);
+                empty_selection_timeout_id = 0;
             }
 
             cancel_pending_details ();
