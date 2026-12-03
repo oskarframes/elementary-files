@@ -1,3 +1,10 @@
+pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local15) noble; urgency=medium
+
+  * Spring-loaded folders and sidebar places when dragging; drops into
+    them work; fix tab stuck loading, crash and template menu freeze
+
+ -- oskarframes <oskar.herrmann@fau.de>  Thu, 03 Dec 2026 13:49:38 +0100
+
 pantheon-files (7.3.3+r6820+pkg148~ubuntu8.1+local14) noble; urgency=medium
 
   * Right-click menu on empty space no longer freezes the window when
