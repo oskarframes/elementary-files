@@ -25,7 +25,7 @@ public class Files.View.Chrome.ButtonWithMenu : Gtk.ToggleButton {
     }
 
     public ButtonWithMenu (string icon_name) {
-        image = new Gtk.Image.from_icon_name (icon_name, Gtk.IconSize.LARGE_TOOLBAR);
+        image = new Gtk.Image.from_icon_name (icon_name, Gtk.IconSize.BUTTON); // 16 px like the other header buttons
     }
 
     construct {

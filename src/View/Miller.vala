@@ -790,6 +790,15 @@ namespace Files.View {
                     }
 
                     to_activate = slot_list.nth_data (current_position - 1);
+                } else if (current_slot.location.get_parent () != null) {
+                    /* In the first column: open the parent folder (which is not shown yet), with the
+                     * folder we came from selected, like Backspace */
+                    if (prefs.show_file_preview) {
+                        clear_file_details ();
+                    }
+
+                    ctab.go_up ();
+                    return true;
                 }
 
             } else if (keyval == down_key) {
